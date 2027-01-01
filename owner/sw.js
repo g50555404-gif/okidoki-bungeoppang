@@ -1,6 +1,6 @@
 /* 오키도키 붕어빵 앱 서비스 워커 (scope: ./owner/, GitHub Pages 하위 경로 대응) */
 const CACHE_PREFIX = "okoki-fb-owner-";
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 /* SW 파일 위치 기준 상대 경로 — GitHub Pages 프로젝트 페이지(/<repo>/)에서도 그대로 동작합니다. */
 const SCOPE_ROOT = new URL("./", self.location.href).href;
@@ -61,6 +61,26 @@ self.addEventListener("fetch", (event) => {
         return res;
       })
       .catch(() => caches.match(req).then((hit) => hit || Response.error()))
+  );
+});
+
+/* 알림 탭 → 열려 있는 사장님 화면(/owner/)으로 포커스, 없으면 새 창으로 열기 */
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const scopeUrl = new URL(SCOPE_ROOT);
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        try {
+          const url = new URL(client.url);
+          if (url.origin !== scopeUrl.origin) continue;
+          if (url.pathname.indexOf(scopeUrl.pathname) !== 0) continue;
+          if (typeof client.focus === "function") return client.focus();
+        } catch (e) {}
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(SCOPE_ROOT);
+      return undefined;
+    })
   );
 });
 

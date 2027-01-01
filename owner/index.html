@@ -228,6 +228,88 @@
   }
   .privacy-note { text-align: center; font-size: 12px; color: var(--muted); padding: 4px 8px 0; line-height: 1.5; }
 
+  /* ---------- 새 주문 알림 컨트롤 바 ---------- */
+  .notify-bar {
+    background: linear-gradient(135deg, #FFF4E3 0%, #FFE9D6 100%);
+    border: 2px solid #E8B878; border-radius: var(--radius);
+    padding: 13px 14px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .notify-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .notify-title {
+    font-family: Jua, Pretendard, sans-serif; font-size: 18px; color: var(--header);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .notify-status {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 800; white-space: nowrap; background: var(--ok); color: #FFFFFF;
+  }
+  .notify-status.off { background: #8A7A6F; }
+  .notify-status .dot { width: 7px; height: 7px; border-radius: 50%; background: #B8F5CE; }
+  .notify-status.off .dot { background: #E6DCD4; }
+  .notify-btns { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; }
+  .notify-btn {
+    min-height: 48px; padding: 6px 10px; border-radius: 12px; border: 0; cursor: pointer;
+    font-size: 14px; font-weight: 800; white-space: nowrap;
+  }
+  .notify-btn.primary { background: var(--brand); color: #FFFFFF; }
+  .notify-btn.primary.off { background: #7D6D63; }
+  .notify-btn.test { background: #FFFFFF; color: var(--header); border: 1.5px solid #E0B57A; }
+  .notify-btn:active { transform: scale(0.97); }
+  .notify-perm { font-size: 11.5px; font-weight: 700; color: var(--muted); line-height: 1.45; }
+  .notify-note { font-size: 12px; color: #6B4A24; line-height: 1.5; word-break: keep-all; }
+  @media (max-width: 380px) { .notify-btns { grid-template-columns: 1fr; } }
+
+  /* ---------- 새 주문 도착 배너 ---------- */
+  .order-banner {
+    position: fixed; left: 50%; top: calc(10px + env(safe-area-inset-top));
+    transform: translateX(-50%); width: min(660px, calc(100vw - 20px));
+    z-index: 70; display: flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, #C84B31 0%, #E2702B 100%);
+    color: #FFFFFF; border-radius: 16px; padding: 13px 14px;
+    box-shadow: 0 10px 28px rgba(122, 40, 18, 0.42);
+    animation: bannerDrop 0.28s ease-out, bannerPulse 1.6s ease-in-out 0.3s 2;
+  }
+  .order-banner.test { background: linear-gradient(135deg, #267347 0%, #3E9A63 100%); box-shadow: 0 10px 28px rgba(20, 70, 40, 0.38); }
+  .ob-text { flex: 1; min-width: 0; }
+  .ob-title { font-family: Jua, Pretendard, sans-serif; font-size: 18px; line-height: 1.25; }
+  .ob-sub { font-size: 13px; font-weight: 700; margin-top: 3px; opacity: 0.96; line-height: 1.4; word-break: keep-all; }
+  .ob-ok {
+    flex-shrink: 0; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 0;
+    background: #FFFFFF; color: #A13822; font-size: 14px; font-weight: 900; cursor: pointer;
+  }
+  .order-banner.test .ob-ok { color: #1C5A35; }
+  .ob-ok:active { transform: scale(0.96); }
+  @keyframes bannerDrop {
+    from { opacity: 0; transform: translateX(-50%) translateY(-24px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+  @keyframes bannerPulse {
+    0%, 100% { box-shadow: 0 10px 28px rgba(122, 40, 18, 0.42); }
+    50% { box-shadow: 0 0 0 4px rgba(255, 196, 120, 0.85), 0 10px 28px rgba(122, 40, 18, 0.42); }
+  }
+
+  /* ---------- 신규 주문 카드 강조 ---------- */
+  #ordersCard { scroll-margin-top: 78px; }
+  .ord-item.ord-new {
+    border-color: #E2702B; background: #FFF7EE;
+    box-shadow: 0 0 0 2px rgba(226, 112, 43, 0.28), 0 6px 18px rgba(200, 75, 49, 0.16);
+    animation: newCardPulse 1.2s ease-in-out 3;
+  }
+  @keyframes newCardPulse {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(226, 112, 43, 0.28), 0 6px 18px rgba(200, 75, 49, 0.16); }
+    50% { box-shadow: 0 0 0 5px rgba(226, 112, 43, 0.45), 0 6px 18px rgba(200, 75, 49, 0.22); }
+  }
+  .new-badge {
+    display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px;
+    background: #E2702B; color: #FFFFFF; font-size: 11px; font-weight: 900; letter-spacing: 0.4px;
+    animation: newBadgeBlink 0.9s steps(2, start) 6;
+  }
+  @keyframes newBadgeBlink { 50% { opacity: 0.45; } }
+  @media (prefers-reduced-motion: reduce) {
+    .order-banner, .ord-item.ord-new, .new-badge { animation: none; }
+  }
+
   .toast {
     position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
     transform: translateX(-50%) translateY(12px);
@@ -334,6 +416,19 @@
   </header>
 
   <main class="owner-wrap">
+    <section class="notify-bar" id="notifyBar" aria-label="새 주문 알림 설정">
+      <div class="notify-top">
+        <div class="notify-title">🔔 새 주문 알림</div>
+        <span class="notify-status" id="notifyStatus"><span class="dot"></span><span id="notifyStatusText">알림 켜짐</span></span>
+      </div>
+      <div class="notify-btns">
+        <button type="button" class="notify-btn primary" id="btnNotifyToggle">🔔 알림 켜기 · 권한 허용</button>
+        <button type="button" class="notify-btn test" id="btnSoundTest">🔔 소리 테스트</button>
+      </div>
+      <div class="notify-perm" id="notifyPerm">브라우저 알림 상태를 확인하고 있어요.</div>
+      <div class="notify-note">※ 화면을 켜 두거나 백그라운드 탭으로 두실 때 알림음·진동이 울려요. (아이폰/안드로이드는 처음 1번 '소리 테스트'나 '알림 켜기'를 눌러 주세요.)</div>
+    </section>
+
     <div class="kpi-grid">
       <div class="kpi"><span>전체 주문</span><strong id="kpiAll">–</strong></div>
       <div class="kpi"><span>준비 중</span><strong class="red" id="kpiWait">–</strong></div>
@@ -351,7 +446,7 @@
       </div>
     </section>
 
-    <section class="owner-card">
+    <section class="owner-card" id="ordersCard">
       <h3>들어온 주문 <span class="hint" id="orderCountHint">0건</span></h3>
       <div class="filter-row" id="filterRow">
         <button type="button" class="filter-btn active" data-filter="all">전체 0</button>
@@ -413,6 +508,14 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="order-banner hidden" id="orderBanner" role="alert" aria-live="assertive">
+  <div class="ob-text">
+    <div class="ob-title" id="orderBannerTitle">🔔 새 주문 도착!</div>
+    <div class="ob-sub" id="orderBannerSub"></div>
+  </div>
+  <button type="button" class="ob-ok" id="orderBannerOk">확인</button>
+</div>
 
 <script type="module">
 import * as store from "../js/store.js";
@@ -598,13 +701,16 @@ import { DEFAULT_SETTINGS } from "../js/pricing.js";
 
     listEl.innerHTML = "";
     for (const o of orders) {
+      const isNew = highlightIds.has(o.id);
       const card = document.createElement("div");
-      card.className = "ord-item" + (o.status === "done" || o.status === "canceled" ? " done" : "");
+      card.dataset.orderId = o.id || "";
+      card.className = "ord-item" + (isNew ? " ord-new" : "") + (o.status === "done" || o.status === "canceled" ? " done" : "");
 
       const head = document.createElement("div");
       head.className = "ord-head";
       head.innerHTML =
         '<div class="ord-head-left">' +
+          (isNew ? '<span class="new-badge">NEW</span>' : "") +
           '<span class="ord-no">' + esc(o.display_no || ("#" + o.order_no)) + "</span>" +
           '<span class="src-badge ' + esc(o.source) + '">' + esc(sourceLabel(o.source)) + "</span>" +
           '<span class="ord-meta">' + esc(o.time || "") + " 접수</span>" +
@@ -707,6 +813,371 @@ import { DEFAULT_SETTINGS } from "../js/pricing.js";
     }
   }
 
+  /* ---------- 새 주문 알림 (Web Audio 벨 · 진동 · 배너 · 브라우저 알림) ---------- */
+  const NOTIFY_PREF_KEY = "okoki-owner-notify-enabled";
+  const NOTIFY_VIBRATE = [220, 120, 220, 120, 320];
+  const NEW_HIGHLIGHT_MS = 12000;
+  const NOTIFICATION_TITLE = "오키도키 붕어빵 새 주문!";
+  const NOTIFY_ICON = "../icons/owner-192.png";
+
+  let notifyEnabled = readNotifyPref();
+  let audioCtx = null;
+  let seenOrderIds = new Set();
+  let ordersInitialized = false;
+  const highlightIds = new Set();
+  const highlightTimers = {};
+  let bannerTimer = null;
+
+  function readNotifyPref() {
+    try {
+      return localStorage.getItem(NOTIFY_PREF_KEY) !== "0";
+    } catch (e) {
+      return true;
+    }
+  }
+  function saveNotifyPref() {
+    try { localStorage.setItem(NOTIFY_PREF_KEY, notifyEnabled ? "1" : "0"); } catch (e) {}
+  }
+
+  function getNotifyPermission() {
+    try {
+      if (typeof Notification === "undefined") return "unsupported";
+      return Notification.permission || "default";
+    } catch (e) {
+      return "unsupported";
+    }
+  }
+  function describePermission(perm) {
+    if (perm === "granted") return "브라우저 알림 허용됨 · 앱을 백그라운드에 둬도 시스템 알림이 떠요.";
+    if (perm === "denied") return "브라우저 알림이 차단되어 있어요. 주소창의 사이트 설정에서 '알림 허용'으로 바꿔 주세요. (알림음·진동은 계속 동작해요.)";
+    if (perm === "default") return "브라우저 알림은 아직 허용 전이에요. '알림 켜기 · 권한 허용'을 누르면 허용 창이 떠요.";
+    return "이 브라우저는 시스템 알림을 지원하지 않아요. 알림음·진동·배너는 동작해요.";
+  }
+  function requestNotifyPermission() {
+    return new Promise(function (resolve) {
+      const current = getNotifyPermission();
+      if (current !== "default") { resolve(current); return; }
+      let done = false;
+      const finish = function (res) {
+        if (done) return;
+        done = true;
+        resolve(res || getNotifyPermission());
+      };
+      try {
+        const ret = Notification.requestPermission(finish);
+        if (ret && typeof ret.then === "function") {
+          ret.then(finish).catch(function () { finish(getNotifyPermission()); });
+        }
+      } catch (e) {
+        finish(getNotifyPermission());
+      }
+    });
+  }
+
+  /* ----- Web Audio API 벨 소리 (외부 음원 파일 없이 "딩동~ 딩동~" 생성) ----- */
+  function getAudioContext() {
+    if (audioCtx) return audioCtx;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    try { audioCtx = new Ctx(); } catch (e) { audioCtx = null; }
+    return audioCtx;
+  }
+  function resumeAudio() {
+    const ctx = getAudioContext();
+    if (!ctx) return Promise.resolve(null);
+    if (ctx.state === "running") return Promise.resolve(ctx);
+    try {
+      return ctx.resume().then(function () { return ctx; }).catch(function () { return ctx; });
+    } catch (e) {
+      return Promise.resolve(ctx);
+    }
+  }
+  function ringBellNote(ctx, freq, at, duration, peak) {
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, at);
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(peak, at + 0.014);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(at);
+      osc.stop(at + duration + 0.05);
+
+      /* 2배음(옥타브 위)을 살짝 섞어 종소리처럼 맑게 */
+      const osc2 = ctx.createOscillator();
+      const gain2 = ctx.createGain();
+      osc2.type = "sine";
+      osc2.frequency.setValueAtTime(freq * 2, at);
+      gain2.gain.setValueAtTime(0.0001, at);
+      gain2.gain.exponentialRampToValueAtTime(peak * 0.24, at + 0.014);
+      gain2.gain.exponentialRampToValueAtTime(0.0001, at + duration * 0.55);
+      osc2.connect(gain2);
+      gain2.connect(ctx.destination);
+      osc2.start(at);
+      osc2.stop(at + duration + 0.05);
+    } catch (e) {}
+  }
+  function scheduleChime(ctx) {
+    if (!ctx) return;
+    const start = ctx.currentTime + 0.03;
+    /* "딩동~ 딩동~" — E6 → C6 두 음을 두 번 (약 1.4초) */
+    const notes = [
+      [1318.51, 0.00],
+      [1046.50, 0.21],
+      [1318.51, 0.60],
+      [1046.50, 0.81]
+    ];
+    for (let i = 0; i < notes.length; i++) {
+      ringBellNote(ctx, notes[i][0], start + notes[i][1], 0.62, 0.2);
+    }
+  }
+  function playChime() {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    if (ctx.state !== "running") {
+      /* 자동 재생 정책으로 잠들어 있으면 깨워서 재시도 */
+      let p = null;
+      try { p = ctx.resume(); } catch (e) { p = null; }
+      if (p && typeof p.then === "function") {
+        p.then(function () { scheduleChime(ctx); }).catch(function () {});
+      }
+      return;
+    }
+    scheduleChime(ctx);
+  }
+  function vibrate() {
+    try {
+      if (navigator.vibrate) navigator.vibrate(NOTIFY_VIBRATE);
+    } catch (e) {}
+  }
+
+  /* ----- 브라우저/시스템 알림 (Service Worker 우선, 실패 시 Notification fallback) ----- */
+  function showSystemNotification(title, body, tag, force) {
+    if (!force && !notifyEnabled) return;
+    if (getNotifyPermission() !== "granted") return;
+    const options = {
+      body: body,
+      tag: tag,
+      icon: NOTIFY_ICON,
+      badge: NOTIFY_ICON,
+      vibrate: NOTIFY_VIBRATE,
+      requireInteraction: false,
+      data: { url: "./" }
+    };
+    const viaPage = function () {
+      try {
+        if (typeof Notification === "function") new Notification(title, options);
+      } catch (e) {}
+    };
+    if (!("serviceWorker" in navigator) || !navigator.serviceWorker) {
+      viaPage();
+      return;
+    }
+    let finished = false;
+    const timeout = setTimeout(function () {
+      if (!finished) { finished = true; viaPage(); }
+    }, 1500);
+    navigator.serviceWorker.ready.then(function (reg) {
+      clearTimeout(timeout);
+      if (finished) return;
+      finished = true;
+      if (reg && typeof reg.showNotification === "function") {
+        return reg.showNotification(title, options).catch(viaPage);
+      }
+      viaPage();
+    }).catch(function () {
+      clearTimeout(timeout);
+      if (!finished) { finished = true; viaPage(); }
+    });
+  }
+
+  /* ----- 인앱 상단 알림 배너 ----- */
+  function showOrderBanner(opts) {
+    const banner = el("orderBanner");
+    if (!banner) return;
+    el("orderBannerTitle").textContent = opts.title || "🔔 새 주문 도착!";
+    el("orderBannerSub").textContent = opts.sub || "";
+    banner.classList.toggle("test", !!opts.test);
+    banner.classList.remove("hidden");
+    /* 다시 뜰 때 슬라이드 애니메이션 재생 */
+    banner.style.animation = "none";
+    void banner.offsetWidth;
+    banner.style.animation = "";
+    clearTimeout(bannerTimer);
+    if (opts.test) {
+      bannerTimer = setTimeout(hideOrderBanner, 4500);
+    }
+  }
+  function hideOrderBanner() {
+    clearTimeout(bannerTimer);
+    const banner = el("orderBanner");
+    if (banner) banner.classList.add("hidden");
+  }
+
+  /* ----- 주문 요약 문자열 ----- */
+  function orderNoText(o) {
+    return o.display_no || ("#" + (o.order_no || ""));
+  }
+  function orderItemSummary(o) {
+    const lines = Array.isArray(o.lines) ? o.lines : [];
+    if (!lines.length) return "";
+    const first = lines[0] || {};
+    const label = String(first.label || "").trim();
+    const qty = String(first.qty_text || "").trim();
+    const head = (label + (qty ? " " + qty : "")).trim();
+    return lines.length > 1 ? head + " 외 " + (lines.length - 1) + "종" : head;
+  }
+  function orderSummaryText(o) {
+    const parts = [orderNoText(o), sourceLabel(o.source), won(o.total_price)];
+    if (o.source === "customer" && o.pickup_time) {
+      parts.push("픽업 " + o.pickup_time);
+    } else {
+      const items = orderItemSummary(o);
+      if (items) parts.push(items);
+    }
+    return parts.join(" · ");
+  }
+
+  /* ----- 신규 주문 카드 NEW 강조 (12초) ----- */
+  function markNewOrder(id) {
+    if (!id) return;
+    highlightIds.add(id);
+    if (highlightTimers[id]) clearTimeout(highlightTimers[id]);
+    highlightTimers[id] = setTimeout(function () {
+      delete highlightTimers[id];
+      highlightIds.delete(id);
+      const cards = document.querySelectorAll(".ord-item.ord-new");
+      for (let i = 0; i < cards.length; i++) {
+        if (cards[i].dataset.orderId === id) {
+          cards[i].classList.remove("ord-new");
+          const badge = cards[i].querySelector(".new-badge");
+          if (badge) badge.remove();
+        }
+      }
+    }, NEW_HIGHLIGHT_MS);
+  }
+  function clearNewHighlights() {
+    highlightIds.clear();
+    for (const k in highlightTimers) {
+      clearTimeout(highlightTimers[k]);
+      delete highlightTimers[k];
+    }
+  }
+  function resetOrderAlertBaseline() {
+    seenOrderIds = new Set();
+    ordersInitialized = false;
+    clearNewHighlights();
+    hideOrderBanner();
+  }
+
+  /* ----- 새 주문 판별: 첫 스냅샷(기존 주문)은 기준선으로만 기록하고 알림 없음 ----- */
+  function collectFreshOrders(list) {
+    if (!ordersInitialized) {
+      ordersInitialized = true;
+      for (const o of list) {
+        if (o && o.id) seenOrderIds.add(o.id);
+      }
+      return [];
+    }
+    const fresh = [];
+    for (const o of list) {
+      if (!o || !o.id) continue;
+      if (!seenOrderIds.has(o.id)) {
+        seenOrderIds.add(o.id);
+        fresh.push(o);
+      }
+    }
+    return fresh;
+  }
+
+  function handleFreshOrders(fresh) {
+    if (!notifyEnabled) return;
+    /* ① 알림음 ② 진동 ③ 상단 배너 ④ 브라우저 알림 */
+    playChime();
+    vibrate();
+    const newest = fresh[0];
+    if (fresh.length > 1) {
+      showOrderBanner({
+        title: "🔔 새 주문 " + fresh.length + "건 도착!",
+        sub: orderSummaryText(newest) + " 외 " + (fresh.length - 1) + "건"
+      });
+    } else {
+      showOrderBanner({ title: "🔔 새 주문 도착!", sub: orderSummaryText(newest) });
+    }
+    for (const o of fresh) {
+      showSystemNotification(NOTIFICATION_TITLE, orderSummaryText(o), "okoki-order-" + o.id);
+    }
+  }
+
+  /* ----- 알림 컨트롤 바 ----- */
+  function primaryNotifyMode() {
+    const perm = getNotifyPermission();
+    if (notifyEnabled && (perm === "granted" || perm === "denied" || perm === "unsupported")) return "off";
+    return "on";
+  }
+  function renderNotifyBar() {
+    const status = el("notifyStatus");
+    const btn = el("btnNotifyToggle");
+    const permEl = el("notifyPerm");
+    if (!status || !btn) return;
+    const perm = getNotifyPermission();
+    status.classList.toggle("on", notifyEnabled);
+    status.classList.toggle("off", !notifyEnabled);
+    el("notifyStatusText").textContent = notifyEnabled ? "알림 켜짐" : "알림 꺼짐";
+    if (primaryNotifyMode() === "off") {
+      btn.textContent = "🔕 알림 끄기";
+      btn.classList.add("off");
+    } else {
+      btn.classList.remove("off");
+      btn.textContent = (!notifyEnabled && perm === "granted") ? "🔔 알림 켜기" : "🔔 알림 켜기 · 권한 허용";
+    }
+    if (permEl) permEl.textContent = describePermission(perm);
+  }
+  async function handleNotifyToggle() {
+    if (primaryNotifyMode() === "off") {
+      notifyEnabled = false;
+      saveNotifyPref();
+      renderNotifyBar();
+      showToast("새 주문 알림을 꺼 두었어요. 필요할 때 다시 켜 주세요.");
+      return;
+    }
+    /* 사용자 제스처 안에서 즉시 오디오 잠금 해제 */
+    resumeAudio();
+    const perm = getNotifyPermission();
+    notifyEnabled = true;
+    saveNotifyPref();
+    if (perm === "default") {
+      const result = await requestNotifyPermission();
+      renderNotifyBar();
+      if (result === "granted") showToast("알림 권한 허용 완료! '소리 테스트'로 한 번 확인해 보세요.");
+      else if (result === "denied") showToast("브라우저 알림이 차단됐어요. 알림음·진동은 그대로 동작해요.");
+      else showToast("알림을 켰어요. '소리 테스트'로 한 번 확인해 보세요.");
+    } else {
+      renderNotifyBar();
+      if (perm === "denied") showToast("브라우저 알림은 차단되어 있어요. 주소창 사이트 설정에서 허용으로 바꿔 주세요.");
+      else showToast("알림을 켰어요. '소리 테스트'로 한 번 확인해 보세요.");
+    }
+  }
+  async function handleSoundTest() {
+    await resumeAudio();
+    playChime();
+    vibrate();
+    showOrderBanner({ test: true, title: "🔔 테스트 알림", sub: "알림음 · 진동 · 상단 배너가 정상 동작해요!" });
+    const perm = getNotifyPermission();
+    if (perm === "granted") {
+      showSystemNotification("🔔 오키도키 붕어빵 알림 테스트", "새 주문이 들어오면 이렇게 알려드려요!", "okoki-owner-test", true);
+    } else if (perm === "default") {
+      showToast("소리·진동 테스트 완료! 브라우저 알림은 '알림 켜기'로 허용할 수 있어요.");
+    } else if (perm === "denied") {
+      showToast("소리·진동 테스트 완료! 브라우저 알림은 사이트 설정에서 허용해 주세요.");
+    } else {
+      showToast("소리·진동 테스트 완료!");
+    }
+  }
+
   /* ---------- 구독 콜백 ---------- */
   function applyShop(shop, meta) {
     state.shopOpen = !!shop.shop_open;
@@ -737,13 +1208,18 @@ import { DEFAULT_SETTINGS } from "../js/pricing.js";
   function renderSymbolsAfterShopChange() { renderKpis(); }
 
   function applyOrders(list) {
-    state.orders = Array.isArray(list) ? list : [];
+    const nextOrders = Array.isArray(list) ? list : [];
+    const freshOrders = collectFreshOrders(nextOrders);
+    /* 카드가 그려지기 전에 NEW 강조 대상을 먼저 표시해 둡니다. */
+    for (const o of freshOrders) markNewOrder(o.id);
+    state.orders = nextOrders;
     state.ordersError = "";
     state.online = true;
     renderHeader();
     renderKpis();
     renderFilters();
     renderOrders();
+    if (freshOrders.length) handleFreshOrders(freshOrders);
   }
 
   function handleShopError(err) {
@@ -780,6 +1256,8 @@ import { DEFAULT_SETTINGS } from "../js/pricing.js";
   function stopSubscriptions() {
     if (unsubShop) { try { unsubShop(); } catch (e) {} unsubShop = null; }
     if (unsubOrders) { try { unsubOrders(); } catch (e) {} unsubOrders = null; }
+    /* 다음 로그인(구독 시작) 때 이미 있던 주문은 다시 기준선으로만 삼키도록 초기화 */
+    resetOrderAlertBaseline();
   }
 
   function startSubscriptions() {
@@ -960,6 +1438,19 @@ import { DEFAULT_SETTINGS } from "../js/pricing.js";
 
   el("btnShopToggle").onclick = toggleShop;
   el("btnSaveSettings").onclick = saveSettings;
+
+  el("btnNotifyToggle").onclick = handleNotifyToggle;
+  el("btnSoundTest").onclick = handleSoundTest;
+  el("orderBannerOk").onclick = function () {
+    hideOrderBanner();
+    const card = el("ordersCard") || el("orderList");
+    if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  window.addEventListener("focus", renderNotifyBar);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) renderNotifyBar();
+  });
+  renderNotifyBar();
 
   document.querySelectorAll("#filterRow .filter-btn").forEach(function (btn) {
     btn.onclick = function () {

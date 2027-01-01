@@ -236,10 +236,24 @@
     border-radius: 8px; background: #FFFFFF; color: #7A4306;
     font-weight: 800; font-size: 12px; cursor: pointer; white-space: nowrap;
   }
-  .kakao-btn {
-    display: inline-block; margin-top: 6px; padding: 7px 11px; border-radius: 10px;
-    background: #FEE500; color: #3B2A00; font-weight: 800; font-size: 12px; text-decoration: none;
+  .kakao-qr-wrap {
+    margin-top: 10px; padding: 10px 10px 11px; border-radius: 12px;
+    background: #FFFFFF; border: 1.5px solid #EAD09F; text-align: center;
   }
+  .kakao-qr-title {
+    font-size: 13px; font-weight: 900; color: #3B2A00; margin-bottom: 7px;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .kakao-qr-img {
+    display: block; margin: 0 auto; width: 100%; max-width: 210px; height: auto;
+    aspect-ratio: 1 / 1; background: #FFFFFF; border-radius: 6px;
+  }
+  .kakao-qr-guide {
+    margin-top: 8px; font-size: 13px; font-weight: 800; color: #3B2A00; line-height: 1.45;
+    word-break: keep-all;
+  }
+  .kakao-qr-sub { margin-top: 2px; font-size: 11.5px; font-weight: 600; color: #7A5A1E; line-height: 1.4; word-break: keep-all; }
+  #doneBankBox .kakao-qr-img { max-width: 180px; }
 
   .mobile-bar {
     position: fixed; left: 0; right: 0; bottom: 0; background: #FFFFFF;
@@ -282,6 +296,20 @@
   .m-cancel {
     width: 100%; min-height: 46px; border-radius: 12px; border: 1.5px solid var(--line);
     background: #FFFFFF; color: var(--muted); font-size: 15px; font-weight: 700; margin-top: 8px; cursor: pointer;
+  }
+  .m-cancel:disabled { opacity: 0.5; cursor: not-allowed; }
+  .m-clear { border-color: #E0C9AE; background: #FFF7F2; color: #8E3320; font-weight: 800; }
+  .restart-btn {
+    width: 100%; min-height: 50px; margin-top: 8px; padding: 0 12px; border-radius: 13px;
+    border: 1.5px solid #E0C9AE; background: #FFFFFF; color: #5A4030;
+    font-size: 15px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .restart-btn:active:not(:disabled) { background: var(--soft); transform: scale(0.98); }
+  .restart-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .done-guide {
+    font-size: 13px; font-weight: 700; color: var(--muted); line-height: 1.5;
+    margin: 0 0 10px; word-break: keep-all;
   }
   .toast {
     position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%);
@@ -360,6 +388,7 @@
     <p class="pay-hint">카드 결제는 불가하며 현금·계좌이체만 가능합니다.</p>
     <div id="sideBankBox" class="hidden"></div>
     <button type="button" class="order-submit" id="btnSideOrder" disabled>메뉴를 담아주세요</button>
+    <button type="button" class="restart-btn" id="btnRestartCart" disabled>✕ 취소 · 다시 고르기</button>
   </aside>
 </main>
 
@@ -390,6 +419,7 @@
     <div id="modalBankBox" class="hidden"></div>
     <button type="button" class="order-submit" id="btnModalOrder">주문 완료하기</button>
     <button type="button" class="m-cancel" id="btnModalCancel">더 담기</button>
+    <button type="button" class="m-cancel m-clear" id="btnModalClear">✕ 취소 · 다시 고르기</button>
   </div>
 </div>
 
@@ -400,8 +430,9 @@
     <div class="done-no" id="doneNo">#01</div>
     <div class="done-detail" id="doneDetail"></div>
     <div id="doneBankBox" class="hidden"></div>
+    <p class="done-guide">이미 접수된 주문 취소는 사장님께 말씀해 주세요.</p>
     <div class="countdown" id="doneCountdown">10초 후 처음 화면으로 돌아갑니다</div>
-    <button type="button" class="order-submit" id="btnDoneNow">확인 (바로 처음으로)</button>
+    <button type="button" class="order-submit" id="btnDoneNow">새 주문 / 다시 고르기</button>
   </div>
 </div>
 
@@ -744,6 +775,13 @@ import * as store from "../js/store.js";
     }
   }
 
+  const KAKAO_QR_LOCAL = "./kakapay-qr.png";
+  const DEFAULT_KAKAO_LINK = "https://qr.kakaopay.com/Ej7tGNJcx";
+  function isDefaultKakaoLink(link) {
+    const norm = function (u) { return String(u || "").trim().replace(/\/+$/, "").toLowerCase(); };
+    return norm(link) === norm(DEFAULT_KAKAO_LINK);
+  }
+
   function renderBankInfoInto(el, payment) {
     const s = state.settings || {};
     const hasAny = !!(s.bank_name || s.account_number || s.account_holder || s.kakao_link);
@@ -759,8 +797,18 @@ import * as store from "../js/store.js";
         '<button type="button" class="copy-btn" data-copy-account="' + esc(s.account_number) + '">복사</button></div>';
     }
     if (s.account_holder) html += "<div>예금주: <strong>" + esc(s.account_holder) + "</strong></div>";
-    if (s.kakao_link && /^https?:\/\//i.test(s.kakao_link)) {
-      html += '<a class="kakao-btn" href="' + esc(s.kakao_link) + '" target="_blank" rel="noopener noreferrer">카카오페이로 송금하기</a>';
+    /* 태블릿에는 카카오페이 앱이 없으므로 송금 링크 버튼 대신 QR 코드를 띄웁니다. */
+    const kakaoLink = typeof s.kakao_link === "string" ? s.kakao_link.trim() : "";
+    if (kakaoLink && /^https?:\/\//i.test(kakaoLink)) {
+      const qrSrc = isDefaultKakaoLink(kakaoLink)
+        ? KAKAO_QR_LOCAL
+        : "https://api.qrserver.com/v1/create-qr-code/?size=500x500&margin=16&data=" + encodeURIComponent(kakaoLink);
+      html += '<div class="kakao-qr-wrap">' +
+        '<div class="kakao-qr-title">💛 카카오페이 송금 QR</div>' +
+        '<img class="kakao-qr-img" src="' + esc(qrSrc) + '" alt="카카오페이 송금 QR 코드" width="592" height="592" loading="eager" decoding="async">' +
+        '<div class="kakao-qr-guide">📱 휴대폰 카메라 또는 카카오페이 앱으로 QR을 스캔해 주세요</div>' +
+        '<div class="kakao-qr-sub">스캔하면 카카오페이 송금 화면으로 바로 연결돼요</div>' +
+        "</div>";
     }
     html += "</div>";
     el.innerHTML = html;
@@ -833,6 +881,10 @@ import * as store from "../js/store.js";
     document.querySelectorAll(".pay-chip").forEach(function (b) {
       b.classList.toggle("active", b.dataset.pay === payMethod);
     });
+    const restartBtn = document.getElementById("btnRestartCart");
+    if (restartBtn) restartBtn.disabled = calc.totalCount === 0;
+    const modalClearBtn = document.getElementById("btnModalClear");
+    if (modalClearBtn) modalClearBtn.disabled = calc.totalCount === 0;
     renderBankInfoInto(document.getElementById("sideBankBox"), payMethod);
     renderBankInfoInto(document.getElementById("modalBankBox"), payMethod);
   }
@@ -957,10 +1009,30 @@ import * as store from "../js/store.js";
   }
 
   // ---- Event bindings ----
-  document.getElementById("btnClearCart").onclick = function () {
+  function scrollToMenuTop() {
+    const target = document.getElementById("gridBung") || document.getElementById("viewTablet");
+    const y = target ? Math.max(0, target.getBoundingClientRect().top + window.pageYOffset - 86) : 0;
+    try {
+      window.scrollTo({ top: y, behavior: "smooth" });
+    } catch (e) {
+      window.scrollTo(0, y);
+    }
+  }
+  /* 장바구니를 한 번에 비우고 메뉴 상단으로 이동 */
+  function restartOrder() {
     cart = {};
+    payMethod = "현금";
+    clearInterval(doneTimer);
+    doneTimer = null;
+    document.getElementById("modalCheckout").classList.add("hidden");
+    document.getElementById("modalDone").classList.add("hidden");
     renderTablet();
-  };
+    showToast("장바구니를 비웠어요. 처음부터 다시 골라 주세요!");
+    scrollToMenuTop();
+  }
+  document.getElementById("btnClearCart").onclick = restartOrder;
+  document.getElementById("btnRestartCart").onclick = restartOrder;
+  document.getElementById("btnModalClear").onclick = restartOrder;
   document.querySelectorAll(".pay-chip").forEach(function (b) {
     b.onclick = function () {
       payMethod = b.dataset.pay;
@@ -980,7 +1052,10 @@ import * as store from "../js/store.js";
     document.getElementById("modalCheckout").classList.add("hidden");
   };
   document.getElementById("btnModalOrder").onclick = placeOrder;
-  document.getElementById("btnDoneNow").onclick = finishDoneModal;
+  document.getElementById("btnDoneNow").onclick = function () {
+    finishDoneModal();
+    scrollToMenuTop();
+  };
 
   document.addEventListener("click", async function (e) {
     const btn = e.target.closest ? e.target.closest("[data-copy-account]") : null;
