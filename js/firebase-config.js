@@ -15,12 +15,12 @@
    ============================================================ */
 
 export const firebaseConfig = {
-  apiKey: "REPLACE_WITH_FIREBASE_API_KEY",
-  authDomain: "REPLACE_WITH_FIREBASE_PROJECT_ID.firebaseapp.com",
-  projectId: "REPLACE_WITH_FIREBASE_PROJECT_ID",
-  storageBucket: "REPLACE_WITH_FIREBASE_PROJECT_ID.appspot.com",
-  messagingSenderId: "REPLACE_WITH_FIREBASE_MESSAGING_SENDER_ID",
-  appId: "REPLACE_WITH_FIREBASE_APP_ID"
+  apiKey: "AIzaSyAYB4tqTB3Y0ouxzg3vOg9H-LS4GthP65c",
+  authDomain: "okidoki-bungeoppang.firebaseapp.com",
+  projectId: "okidoki-bungeoppang",
+  storageBucket: "okidoki-bungeoppang.firebasestorage.app",
+  messagingSenderId: "826863589512",
+  appId: "1:826863589512:web:052cefcbc1c4890c99a73d"
 };
 
 /* Firebase JS SDK (ES Module CDN) 버전 — https://www.gstatic.com/firebasejs/<버전>/ */
