@@ -1,0 +1,38 @@
+{
+  "id": "./",
+  "name": "오키도키 붕어빵 사장님 관리",
+  "short_name": "오키도키 사장님",
+  "description": "실시간 주문 확인, 영업 ON/OFF, 품절 관리, 가게 정보 설정",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FAF5EE",
+  "theme_color": "#3A2113",
+  "categories": [
+    "food",
+    "business"
+  ],
+  "icons": [
+    {
+      "src": "../icons/owner-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icons/owner-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icons/owner-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

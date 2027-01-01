@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>오키도키 붕어빵 사장님 관리</title>
+<meta name="description" content="실시간 주문 확인, 영업 ON/OFF, 품절 관리, 가게 정보 설정">
+<meta name="theme-color" content="#3A2113">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="../icons/owner-192.png">
+<link rel="apple-touch-icon" href="../icons/owner-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="오키도키 사장님">
+<meta name="mobile-web-app-capable" content="yes">
+<!-- 카카오톡 공유 미리보기(OG) — 기본 예정 저장소 주소 기준입니다. 실제 배포 주소·대표 이미지(1200×600 권장)로 바꿔 주세요. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오키도키 붕어빵">
+<meta property="og:title" content="오키도키 붕어빵 사장님 관리">
+<meta property="og:description" content="실시간 주문 확인, 영업 ON/OFF, 품절 관리, 가게 정보 설정">
+<meta property="og:image" content="https://g50555404-gif.github.io/okidoki-bungeoppang/icons/owner-512.png">
+<meta property="og:url" content="https://g50555404-gif.github.io/okidoki-bungeoppang/owner/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<style>
+  :root {
+    --bg: #FAF5EE;
+    --surface: #FFFFFF;
+    --soft: #F3E8DA;
+    --ink: #2A1910;
+    --muted: #6C5140;
+    --brand: #C84B31;
+    --brand-dark: #A13822;
+    --brand-soft: #FCEAE5;
+    --gold: #C87B19;
+    --gold-soft: #FDF2DF;
+    --ok: #267347;
+    --ok-soft: #E5F4EB;
+    --line: #E5D6C3;
+    --header: #3A2113;
+    --radius: 16px;
+    --shadow: 0 3px 12px rgba(42, 25, 16, 0.07);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif;
+    line-height: 1.4;
+  }
+  body { min-height: 100vh; }
+  button, input, textarea { font-family: inherit; }
+  .hidden { display: none !important; }
+
+  .offline-bar {
+    background: #7A2E1B; color: #FFF6EE; text-align: center;
+    padding: 8px 12px; font-size: 13px; font-weight: 700;
+  }
+
+  header {
+    background: linear-gradient(135deg, #3A2113 0%, #63341A 100%);
+    color: #FFF9F0; position: sticky; top: 0; z-index: 30;
+    box-shadow: 0 3px 12px rgba(42, 25, 16, 0.16);
+  }
+  .head-in {
+    max-width: 680px; margin: 0 auto; padding: 12px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand-title {
+    font-family: Jua, Pretendard, sans-serif; font-size: 21px; font-weight: 400;
+    margin: 0; user-select: none;
+  }
+  .brand-sub { font-size: 11.5px; color: #F3DCC0; margin-top: 1px; }
+  .head-right { display: flex; align-items: center; gap: 6px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap;
+    background: var(--ok); color: #FFFFFF;
+  }
+  .pill.closed { background: #76675E; }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #B8F5CE; }
+  .pill.closed .dot { background: #DDD2CA; }
+  .refresh-btn {
+    min-height: 34px; padding: 0 10px; border-radius: 9px;
+    border: 1px solid rgba(255, 249, 240, 0.35);
+    background: rgba(255, 255, 255, 0.12); color: #FFF9F0;
+    font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .refresh-btn:active { background: rgba(255, 255, 255, 0.25); }
+
+  .owner-wrap {
+    max-width: 680px; margin: 0 auto;
+    padding: 14px 14px calc(36px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .kpi {
+    background: var(--surface); border: 1.5px solid var(--line);
+    border-radius: 14px; padding: 12px 8px; text-align: center; box-shadow: var(--shadow);
+  }
+  .kpi span { display: block; font-size: 12px; color: var(--muted); font-weight: 700; }
+  .kpi strong { display: block; font-size: 19px; margin-top: 3px; color: var(--ink); word-break: keep-all; }
+  .kpi strong.red { color: var(--brand); }
+  .kpi-sub {
+    text-align: center; font-size: 12px; color: var(--muted); font-weight: 600; margin-top: -6px;
+  }
+
+  .owner-card {
+    background: var(--surface); border: 1.5px solid var(--line);
+    border-radius: var(--radius); padding: 15px; box-shadow: var(--shadow);
+  }
+  .owner-card h3 {
+    font-family: Jua, Pretendard, sans-serif; font-size: 19px; font-weight: 400;
+    margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .owner-card h3 .hint { font-size: 12px; font-weight: 700; color: var(--muted); font-family: Pretendard, sans-serif; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .toggle-row .desc { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .big-toggle {
+    min-width: 124px; min-height: 54px; border-radius: 14px; border: 0;
+    font-size: 17px; font-weight: 900; cursor: pointer; color: #FFFFFF;
+    background: var(--ok);
+  }
+  .big-toggle.off { background: #7D6D63; }
+  .big-toggle:active { transform: scale(0.96); }
+  .big-toggle:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .filter-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    background: var(--soft); border-radius: 12px; padding: 4px; margin-bottom: 12px;
+  }
+  .filter-btn {
+    min-height: 42px; border: 0; border-radius: 9px; background: transparent;
+    color: var(--muted); font-size: 13px; font-weight: 800; cursor: pointer;
+    white-space: nowrap;
+  }
+  .filter-btn.active { background: #FFFFFF; color: var(--header); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+  .ord-list { display: flex; flex-direction: column; gap: 10px; }
+  .ord-item {
+    border: 1.5px solid var(--line); border-radius: 14px; padding: 13px; background: #FFFDFB;
+  }
+  .ord-item.done { background: #F4F1ED; opacity: 0.74; }
+  .ord-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+  .ord-head-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ord-no { font-family: Jua, Pretendard, sans-serif; font-size: 21px; color: var(--brand); }
+  .src-badge {
+    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  .src-badge.customer { background: var(--brand-soft); color: var(--brand-dark); }
+  .src-badge.tableorder { background: var(--gold-soft); color: #8F4F07; }
+  .status-badge {
+    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  .status-badge.pending { background: var(--brand); color: #FFFFFF; }
+  .status-badge.done { background: var(--ok-soft); color: var(--ok); }
+  .ord-meta { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .ord-body { font-size: 14px; color: var(--ink); line-height: 1.55; margin-bottom: 8px; }
+  .ord-line { display: flex; justify-content: space-between; gap: 8px; padding: 1px 0; }
+  .ord-line > span:first-child { min-width: 0; }
+  .ord-line > span:last-child { white-space: nowrap; flex-shrink: 0; text-align: right; }
+  .ord-line .disc { color: var(--brand); }
+  .ord-info {
+    font-size: 13px; color: var(--muted); background: #FFFBF6;
+    border: 1px dashed var(--line); border-radius: 10px; padding: 8px 10px; margin-bottom: 9px;
+    line-height: 1.55; word-break: break-word;
+  }
+  .ord-info strong { color: var(--ink); }
+  .ord-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .ord-total { font-size: 17px; font-weight: 900; }
+  .ord-pay {
+    font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px;
+    background: var(--soft); color: var(--ink); margin-left: 6px; white-space: nowrap;
+  }
+  .ord-actions { display: flex; gap: 6px; }
+  .act-btn {
+    min-height: 44px; padding: 0 14px; border-radius: 10px; border: 0;
+    font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .act-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .act-done { background: var(--ok); color: #FFFFFF; }
+  .act-done.reopen { background: #8A7A6F; }
+  .act-del { background: #EFE3DC; color: #7C2B1A; }
+  .empty-ord { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 14px; }
+
+  .sold-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sold-btn {
+    min-height: 50px; padding: 8px 10px; border-radius: 12px;
+    border: 1.5px solid var(--line); background: #FCFAF6; color: var(--ink);
+    font-size: 13.5px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    text-align: left;
+  }
+  .sold-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .sold-btn.is-sold { border-color: #C8A59C; background: #F5E9E6; color: #8E3320; text-decoration: line-through; }
+  .sold-tag {
+    font-size: 11px; padding: 2px 6px; border-radius: 6px;
+    background: var(--ok-soft); color: var(--ok); text-decoration: none; white-space: nowrap;
+  }
+  .sold-btn.is-sold .sold-tag { background: #E2C5BE; color: #7D2614; }
+
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--ink); }
+  .field input, .field textarea {
+    width: 100%; min-height: 44px; padding: 9px 11px;
+    border: 1.5px solid var(--line); border-radius: 11px;
+    background: #FFFFFF; color: var(--ink); font-size: 14px;
+  }
+  .field textarea { min-height: 72px; resize: vertical; }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--brand); }
+  .field .sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 420px) { .field-grid { grid-template-columns: 1fr; gap: 0; } }
+  .save-btn {
+    width: 100%; min-height: 50px; border: 0; border-radius: 13px;
+    background: var(--brand); color: #FFFFFF; font-size: 15px; font-weight: 800; cursor: pointer;
+  }
+  .save-btn:disabled { background: #B8A99D; cursor: not-allowed; }
+  .settings-note {
+    background: var(--gold-soft); border: 1px solid #EED4AD; border-radius: 11px;
+    padding: 9px 11px; font-size: 12.5px; color: #5C350C; margin-bottom: 12px; line-height: 1.5;
+  }
+  .link-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .link-btn {
+    min-height: 46px; border-radius: 12px; border: 1.5px solid var(--line);
+    background: #FFFDFB; color: var(--ink); font-size: 13px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; text-decoration: none;
+    text-align: center; padding: 6px 8px;
+  }
+  .privacy-note { text-align: center; font-size: 12px; color: var(--muted); padding: 4px 8px 0; line-height: 1.5; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(12px);
+    background: rgba(42, 25, 16, 0.94); color: #FFFFFF; padding: 10px 18px;
+    border-radius: 999px; font-size: 14px; font-weight: 700; z-index: 80;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .status-badge.preparing { background: var(--gold-soft); color: #8F4F07; }
+  .status-badge.canceled { background: #EFE7E1; color: #6C5140; }
+  .act-ghost { background: #EFE7E0; color: #4A3628; }
+  .act-btn.act-ghost { background: #EFE7E0; color: #4A3628; }
+  .login-wrap { max-width: 440px; margin: 0 auto; padding: 28px 16px 44px; }
+  .login-card {
+    background: var(--surface); border: 1.5px solid var(--line);
+    border-radius: 20px; padding: 26px 20px 22px; box-shadow: var(--shadow); text-align: center;
+  }
+  .login-card img { width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 3px 10px rgba(60, 32, 16, 0.16); }
+  .login-card h2 { font-family: Jua, Pretendard, sans-serif; font-size: 25px; font-weight: 400; margin: 10px 0 4px; }
+  .login-desc { font-size: 13.5px; color: var(--muted); margin: 0 0 16px; line-height: 1.5; word-break: keep-all; }
+  .login-card .field { text-align: left; }
+  .login-error {
+    background: #FBE9E4; border: 1px solid #E7B7AB; color: #8E2C1A; border-radius: 10px;
+    padding: 9px 11px; font-size: 13px; font-weight: 700; margin-bottom: 12px; text-align: left;
+  }
+  .demo-note {
+    background: var(--gold-soft); border: 1px solid #EED4AD; color: #5C350C; border-radius: 12px;
+    padding: 10px 12px; font-size: 12.5px; line-height: 1.55; text-align: left; margin-bottom: 14px;
+  }
+  .ghost-btn {
+    width: 100%; min-height: 46px; margin-top: 10px; border-radius: 12px;
+    border: 1.5px solid var(--line); background: #FFFDFB; color: var(--ink);
+    font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .login-help { font-size: 12px; color: var(--muted); margin: 14px 0 0; line-height: 1.5; word-break: keep-all; }
+  .login-home-link { text-decoration: none; display: inline-flex; align-items: center; }
+
+  .demo-bar {
+    background: #4A2B12; color: #FFE9C7; text-align: center;
+    padding: 7px 12px; font-size: 12.5px; font-weight: 700; line-height: 1.45;
+    word-break: keep-all;
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-bar hidden" id="demoBar"></div>
+<div class="offline-bar hidden" id="offlineBar">연결이 끊겼어요. 잠시 후 자동으로 다시 연결됩니다.</div>
+
+<!-- ========== 로그인 전: 사장님 로그인 화면 ========== -->
+<div id="loginView">
+  <header>
+    <div class="head-in">
+      <div>
+        <h1 class="brand-title">오키도키 사장님 관리</h1>
+        <div class="brand-sub">관리자 로그인 후 주문·매출을 확인할 수 있어요</div>
+      </div>
+      <a class="refresh-btn login-home-link" href="../">처음으로</a>
+    </div>
+  </header>
+
+  <main class="login-wrap">
+    <section class="login-card">
+      <img src="../icons/owner-192.png" alt="오키도키 붕어빵 사장님 앱 아이콘" width="72" height="72">
+      <h2>사장님 로그인</h2>
+      <p class="login-desc">Firebase 계정으로 로그인한 관리자만 주문 목록 조회·상태 변경·가게 정보 수정을 할 수 있어요.</p>
+
+      <div class="demo-note hidden" id="demoLoginNote"></div>
+
+      <form id="loginForm" autocomplete="on">
+        <div class="field">
+          <label for="loginEmail">이메일</label>
+          <input type="email" id="loginEmail" autocomplete="username" inputmode="email" placeholder="owner@example.com" required>
+        </div>
+        <div class="field">
+          <label for="loginPassword">비밀번호</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" placeholder="비밀번호" required>
+        </div>
+        <div class="login-error hidden" id="loginError" role="alert"></div>
+        <button type="submit" class="save-btn" id="btnLogin">로그인</button>
+      </form>
+
+      <button type="button" class="ghost-btn hidden" id="btnDemoLogin">데모 모드로 사장님 화면 미리보기</button>
+      <p class="login-help" id="loginHelp">관리자 계정은 Firebase 콘솔 → Authentication → Users 에서 추가·관리합니다. 비밀번호는 이 화면이나 파일에 저장되지 않아요.</p>
+    </section>
+  </main>
+</div>
+
+<!-- ========== 로그인 후: 사장님 관리 화면 ========== -->
+<div id="ownerView" class="hidden">
+  <header>
+    <div class="head-in">
+      <div>
+        <h1 class="brand-title">오키도키 사장님 관리</h1>
+        <div class="brand-sub" id="headSub">실시간 주문 · 품절 관리 · Firebase 실시간 연동</div>
+      </div>
+      <div class="head-right">
+        <div class="pill" id="statusPill"><span class="dot"></span><span id="statusText">연결 중…</span></div>
+        <button type="button" class="refresh-btn" id="btnLogout">로그아웃</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="owner-wrap">
+    <div class="kpi-grid">
+      <div class="kpi"><span>전체 주문</span><strong id="kpiAll">–</strong></div>
+      <div class="kpi"><span>준비 중</span><strong class="red" id="kpiWait">–</strong></div>
+      <div class="kpi"><span>누적 매출</span><strong id="kpiSales">–</strong></div>
+    </div>
+    <div class="kpi-sub" id="kpiSub">사전예약 0건 · 테이블오더 0건 · 완료 0건</div>
+
+    <section class="owner-card">
+      <div class="toggle-row">
+        <div>
+          <h3 style="justify-content:flex-start; margin:0 0 2px;">영업 상태</h3>
+          <div class="desc" id="shopDesc">가게 상태를 확인하고 있어요.</div>
+        </div>
+        <button type="button" class="big-toggle" id="btnShopToggle" disabled>–</button>
+      </div>
+    </section>
+
+    <section class="owner-card">
+      <h3>들어온 주문 <span class="hint" id="orderCountHint">0건</span></h3>
+      <div class="filter-row" id="filterRow">
+        <button type="button" class="filter-btn active" data-filter="all">전체 0</button>
+        <button type="button" class="filter-btn" data-filter="customer">사전예약 0</button>
+        <button type="button" class="filter-btn" data-filter="tableorder">테이블오더 0</button>
+      </div>
+      <div class="ord-list" id="orderList">
+        <div class="empty-ord">주문을 불러오는 중입니다.</div>
+      </div>
+    </section>
+
+    <section class="owner-card">
+      <h3>품절 관리 <span class="hint">누르면 손님 화면에 바로 반영</span></h3>
+      <div class="sold-grid" id="soldGrid"></div>
+    </section>
+
+    <section class="owner-card">
+      <h3>가게 정보 · 공지 설정</h3>
+      <div class="settings-note">
+        계좌 정보와 카카오페이 링크는 <strong>비워두면 손님 화면에 표시되지 않아요.</strong>
+        계좌이체를 고른 손님에게만 안내가 나타납니다.
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label for="setBankName">입금 은행</label>
+          <input type="text" id="setBankName" maxlength="30" placeholder="예: 토스뱅크" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="setAccountHolder">예금주</label>
+          <input type="text" id="setAccountHolder" maxlength="20" placeholder="예: 채옥희" autocomplete="off">
+        </div>
+      </div>
+      <div class="field">
+        <label for="setAccountNumber">계좌번호</label>
+        <input type="text" id="setAccountNumber" maxlength="40" inputmode="numeric" placeholder="예: 1000-3501-5328" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="setKakaoLink">카카오페이 송금 링크 (선택)</label>
+        <input type="url" id="setKakaoLink" maxlength="300" placeholder="https://qr.kakaopay.com/..." autocomplete="off">
+        <div class="sub">http:// 또는 https:// 로 시작하는 주소만 저장할 수 있어요. (카카오페이 송금 링크/QR는 준비되면 여기에 넣어 주세요.)</div>
+      </div>
+      <div class="field">
+        <label for="setNotice">가게 공지 (선택)</label>
+        <textarea id="setNotice" maxlength="200" placeholder="예: 오늘 오후 6시까지 예약 받아요. 피자 붕어빵 재료 소진 시 조기 마감!"></textarea>
+      </div>
+      <button type="button" class="save-btn" id="btnSaveSettings" disabled>가게 정보 저장</button>
+    </section>
+
+    <section class="owner-card">
+      <h3>손님 화면 미리보기</h3>
+      <div class="link-row">
+        <a class="link-btn" href="../customer/" target="_blank" rel="noopener">손님 예약 화면 열기</a>
+        <a class="link-btn" href="../tableorder/" target="_blank" rel="noopener">테이블오더 화면 열기</a>
+      </div>
+    </section>
+
+    <p class="privacy-note">사장님 전용 화면입니다. Firebase 관리자 계정으로 로그인해야 보여요.<br>손님 화면에는 주문 내역과 연락처가 표시되지 않아요.</p>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import * as store from "../js/store.js";
+import { DEFAULT_SETTINGS } from "../js/pricing.js";
+
+(function () {
+  "use strict";
+
+  const STATUS_LABELS = { pending: "접수", preparing: "준비중", done: "완료", canceled: "취소" };
+  const STATUS_TOAST = {
+    preparing: "주문을 준비 중으로 바꿨어요.",
+    done: "주문을 완료 처리했어요.",
+    canceled: "주문을 취소 처리했어요.",
+    pending: "주문을 접수 상태로 되돌렸어요."
+  };
+  const MENU_FOR_SOLDOUT = [
+    { id: "redbean", name: "팥 붕어빵" },
+    { id: "cream", name: "슈크림 붕어빵" },
+    { id: "pizza", name: "피자 붕어빵" },
+    { id: "choco", name: "초코 붕어빵" },
+    { id: "nutella", name: "누텔라 초코 붕어빵" },
+    { id: "kimchi", name: "김치 붕어빵" },
+    { id: "apple_hotteok", name: "애플시나몬호떡" },
+    { id: "honey_hotteok", name: "쫀득한 찹쌀꿀호떡" }
+  ];
+  const SETTING_FIELDS = [
+    ["bank_name", "setBankName"],
+    ["account_number", "setAccountNumber"],
+    ["account_holder", "setAccountHolder"],
+    ["kakao_link", "setKakaoLink"],
+    ["notice", "setNotice"]
+  ];
+
+  const state = {
+    ready: false,
+    online: true,
+    shopOpen: true,
+    soldOut: new Set(),
+    settings: Object.assign({}, DEFAULT_SETTINGS, { sold_out: [] }),
+    orders: [],
+    ordersError: "",
+    filter: "all",
+    dirtySettings: false,
+    busy: {},
+    user: null,
+    ensured: false
+  };
+
+  let toastTimer = null;
+  let unsubShop = null;
+  let unsubOrders = null;
+  let sigSettings = null;
+
+  function el(id) { return document.getElementById(id); }
+  function won(n) { return Number(n || 0).toLocaleString("ko-KR") + "원"; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function showToast(msg) {
+    const t = el("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2400);
+  }
+  function sourceLabel(src) { return src === "customer" ? "사전예약" : "테이블오더"; }
+
+  function computeKpis() {
+    const orders = Array.isArray(state.orders) ? state.orders : [];
+    const active = orders.filter(function (o) { return o.status !== "canceled"; });
+    return {
+      total_orders: active.length,
+      pending_orders: active.filter(function (o) { return o.status === "pending" || o.status === "preparing"; }).length,
+      done_orders: active.filter(function (o) { return o.status === "done"; }).length,
+      canceled_orders: orders.filter(function (o) { return o.status === "canceled"; }).length,
+      total_sales: active.reduce(function (sum, o) { return sum + (Number(o.total_price) || 0); }, 0),
+      customer_orders: active.filter(function (o) { return o.source === "customer"; }).length,
+      tableorder_orders: active.filter(function (o) { return o.source === "tableorder"; }).length
+    };
+  }
+
+  /* ---------- 헤더 · KPI ---------- */
+  function renderHeader() {
+    const pill = el("statusPill");
+    const textEl = el("statusText");
+    const offlineBar = el("offlineBar");
+    offlineBar.classList.toggle("hidden", state.online);
+    offlineBar.textContent = state.ordersError
+      ? state.ordersError
+      : "연결이 끊겼어요. 잠시 후 자동으로 다시 연결됩니다.";
+    if (!state.ready) {
+      pill.classList.remove("closed");
+      textEl.textContent = "연결 중…";
+    } else if (!state.online) {
+      pill.classList.add("closed");
+      textEl.textContent = "연결 끊김";
+    } else {
+      pill.classList.toggle("closed", !state.shopOpen);
+      textEl.textContent = state.shopOpen ? "영업 중" : "영업 종료";
+    }
+  }
+
+  function renderKpis() {
+    const k = computeKpis();
+    el("kpiAll").textContent = state.ready ? k.total_orders + "건" : "–";
+    el("kpiWait").textContent = state.ready ? k.pending_orders + "건" : "–";
+    el("kpiSales").textContent = state.ready ? won(k.total_sales) : "–";
+    el("kpiSub").textContent =
+      "사전예약 " + k.customer_orders + "건 · 테이블오더 " + k.tableorder_orders + "건 · 완료 " + k.done_orders + "건" +
+      (k.canceled_orders > 0 ? " · 취소 " + k.canceled_orders + "건" : "");
+  }
+
+  function renderShopCard() {
+    const btn = el("btnShopToggle");
+    const desc = el("shopDesc");
+    if (!state.ready) {
+      btn.disabled = true;
+      btn.className = "big-toggle";
+      btn.textContent = "확인 중";
+      desc.textContent = "가게 상태를 확인하고 있어요.";
+      return;
+    }
+    const busy = !!state.busy.shop;
+    btn.disabled = busy || !state.online;
+    btn.className = "big-toggle" + (state.shopOpen ? "" : " off");
+    btn.textContent = busy ? "변경 중…" : (state.shopOpen ? "영업 ON" : "영업 OFF");
+    desc.textContent = state.shopOpen
+      ? "지금 손님들이 예약·테이블오더 주문을 넣을 수 있어요."
+      : "손님 화면에 '예약 마감 / 주문 마감'으로 표시되고 있어요.";
+  }
+
+  /* ---------- 주문 목록 ---------- */
+  function renderFilters() {
+    const orders = Array.isArray(state.orders) ? state.orders : [];
+    const k = computeKpis();
+    const counts = {
+      all: orders.length,
+      customer: orders.filter(function (o) { return o.source === "customer"; }).length,
+      tableorder: orders.filter(function (o) { return o.source === "tableorder"; }).length
+    };
+    document.querySelectorAll("#filterRow .filter-btn").forEach(function (b) {
+      const f = b.dataset.filter;
+      b.classList.toggle("active", f === state.filter);
+      const label = f === "all" ? "전체" : (f === "customer" ? "사전예약" : "테이블오더");
+      b.textContent = label + " " + (counts[f] || 0);
+    });
+    el("orderCountHint").textContent = "접수 대기 " + k.pending_orders + "건 · 완료 " + k.done_orders + "건";
+  }
+
+  function actionsFor(o) {
+    const list = [];
+    if (o.status === "pending") list.push({ label: "준비 시작", status: "preparing", cls: "act-done" });
+    else if (o.status === "preparing") list.push({ label: "완료", status: "done", cls: "act-done" });
+    else if (o.status === "done") list.push({ label: "준비중으로", status: "preparing", cls: "act-done reopen" });
+    else if (o.status === "canceled") list.push({ label: "접수로 되돌리기", status: "pending", cls: "act-done reopen" });
+    if (o.status === "pending" || o.status === "preparing") {
+      list.push({ label: "취소", status: "canceled", cls: "act-ghost" });
+    }
+    return list;
+  }
+
+  function renderOrders() {
+    const listEl = el("orderList");
+    if (!state.ready) {
+      listEl.innerHTML = '<div class="empty-ord">주문을 불러오는 중입니다.</div>';
+      return;
+    }
+    const orders = (state.orders || []).filter(function (o) {
+      return state.filter === "all" || o.source === state.filter;
+    });
+    if (orders.length === 0) {
+      let msg = "아직 들어온 주문이 없어요.";
+      if (state.filter === "customer") msg = "사전예약 주문이 아직 없어요.";
+      if (state.filter === "tableorder") msg = "테이블오더 주문이 아직 없어요.";
+      const tail = state.ordersError
+        ? "연결이 복구되면 다시 표시됩니다."
+        : "손님 화면에서 주문을 넣으면 실시간으로 여기에 표시됩니다.";
+      listEl.innerHTML = '<div class="empty-ord">' + esc(msg) + "<br>" + esc(tail) + "</div>";
+      return;
+    }
+
+    listEl.innerHTML = "";
+    for (const o of orders) {
+      const card = document.createElement("div");
+      card.className = "ord-item" + (o.status === "done" || o.status === "canceled" ? " done" : "");
+
+      const head = document.createElement("div");
+      head.className = "ord-head";
+      head.innerHTML =
+        '<div class="ord-head-left">' +
+          '<span class="ord-no">' + esc(o.display_no || ("#" + o.order_no)) + "</span>" +
+          '<span class="src-badge ' + esc(o.source) + '">' + esc(sourceLabel(o.source)) + "</span>" +
+          '<span class="ord-meta">' + esc(o.time || "") + " 접수</span>" +
+        "</div>" +
+        '<span class="status-badge ' + esc(o.status) + '">' + esc(STATUS_LABELS[o.status] || o.status) + "</span>";
+      card.appendChild(head);
+
+      const body = document.createElement("div");
+      body.className = "ord-body";
+      for (const line of (o.lines || [])) {
+        const row = document.createElement("div");
+        row.className = "ord-line";
+        row.innerHTML =
+          "<span>" + esc(line.label) + " × " + esc(line.qty_text) + "</span>" +
+          "<span" + (line.discount > 0 ? ' class="disc"' : "") + ">" + won(line.final) +
+          (line.discount > 0 ? " (−" + won(line.discount) + ")" : "") + "</span>";
+        body.appendChild(row);
+      }
+      card.appendChild(body);
+
+      const info = document.createElement("div");
+      info.className = "ord-info";
+      let infoHtml = "";
+      if (o.source === "customer") {
+        infoHtml += "<div><strong>" + esc(o.customer_name) + "</strong> · " + esc(o.customer_phone) + "</div>";
+        infoHtml += "<div>픽업: <strong>" + esc(o.pickup_time) + "</strong> · 결제: <strong>" + esc(o.payment) + "</strong></div>";
+        if (o.memo) infoHtml += "<div>요청: " + esc(o.memo) + "</div>";
+      } else {
+        infoHtml += "<div>결제: <strong>" + esc(o.payment) + "</strong></div>";
+      }
+      if (o.discount_total > 0) {
+        infoHtml += '<div class="disc" style="color:var(--brand); font-weight:700;">세트 할인 −' + won(o.discount_total) + "</div>";
+      }
+      info.innerHTML = infoHtml;
+      card.appendChild(info);
+
+      const foot = document.createElement("div");
+      foot.className = "ord-foot";
+      const totalWrap = document.createElement("div");
+      totalWrap.innerHTML = '<span class="ord-total">' + won(o.total_price) + '</span><span class="ord-pay">' + esc(o.payment) + "</span>";
+      foot.appendChild(totalWrap);
+
+      const acts = document.createElement("div");
+      acts.className = "ord-actions";
+      const statusBusy = !!state.busy["status_" + o.id];
+      const delBusy = !!state.busy["del_" + o.id];
+      for (const action of actionsFor(o)) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "act-btn " + action.cls;
+        b.textContent = statusBusy ? "처리 중…" : action.label;
+        b.disabled = statusBusy || delBusy || !state.online;
+        b.onclick = function () { changeOrderStatus(o, action.status); };
+        acts.appendChild(b);
+      }
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "act-btn act-del";
+      delBtn.textContent = delBusy ? "삭제 중…" : "삭제";
+      delBtn.disabled = delBusy || statusBusy || !state.online;
+      delBtn.onclick = function () { deleteOrder(o); };
+      acts.appendChild(delBtn);
+
+      foot.appendChild(acts);
+      card.appendChild(foot);
+      listEl.appendChild(card);
+    }
+  }
+
+  /* ---------- 품절 관리 ---------- */
+  function renderSoldGrid() {
+    const grid = el("soldGrid");
+    grid.innerHTML = "";
+    for (const item of MENU_FOR_SOLDOUT) {
+      const sold = state.soldOut.has(item.id);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "sold-btn" + (sold ? " is-sold" : "");
+      const busy = !!state.busy["sold_" + item.id];
+      b.disabled = busy || !state.ready || !state.online;
+      b.innerHTML = "<span>" + esc(item.name) + '</span><span class="sold-tag">' + (busy ? "…" : (sold ? "품절" : "판매중")) + "</span>";
+      b.onclick = function () { toggleSoldOut(item.id, !sold); };
+      grid.appendChild(b);
+    }
+  }
+
+  /* ---------- 가게 정보 설정 ---------- */
+  function fillSettingsInputs() {
+    for (const pair of SETTING_FIELDS) {
+      el(pair[1]).value = state.settings[pair[0]] || "";
+    }
+  }
+
+  function renderSettings(force) {
+    const btn = el("btnSaveSettings");
+    btn.disabled = !state.ready || !state.online || !!state.busy.settings;
+    btn.textContent = state.busy.settings ? "저장 중…" : "가게 정보 저장";
+    if (force || !state.dirtySettings) {
+      fillSettingsInputs();
+    }
+  }
+
+  /* ---------- 구독 콜백 ---------- */
+  function applyShop(shop, meta) {
+    state.shopOpen = !!shop.shop_open;
+    state.soldOut = new Set(Array.isArray(shop.sold_out) ? shop.sold_out : []);
+    state.settings = Object.assign({ bank_name: "", account_number: "", account_holder: "", kakao_link: "", notice: "" }, shop);
+    state.ready = true;
+    state.online = true;
+
+    if (store.getMode() === "firebase" && meta && meta.exists === false && !state.ensured) {
+      state.ensured = true;
+      store.ensureShopDoc().catch(function (err) {
+        console.warn("[owner] settings/shop 기본 문서 생성 실패", err);
+        showToast(err && err.message ? err.message : "가게 설정 문서를 만들지 못했어요.");
+      });
+    }
+
+    const sSettings = JSON.stringify(state.settings);
+    renderHeader();
+    renderShopCard();
+    renderSymbolsAfterShopChange();
+    renderSoldGrid();
+    renderSettings(false);
+    if (sSettings !== sigSettings) {
+      sigSettings = sSettings;
+      if (!state.dirtySettings) fillSettingsInputs();
+    }
+  }
+  function renderSymbolsAfterShopChange() { renderKpis(); }
+
+  function applyOrders(list) {
+    state.orders = Array.isArray(list) ? list : [];
+    state.ordersError = "";
+    state.online = true;
+    renderHeader();
+    renderKpis();
+    renderFilters();
+    renderOrders();
+  }
+
+  function handleShopError(err) {
+    console.warn("[owner] shop error", err);
+    state.online = false;
+    renderHeader();
+    renderShopCard();
+    renderSoldGrid();
+    renderSettings(false);
+    showToast(err && err.message ? err.message : "가게 상태를 불러오지 못했어요.");
+  }
+
+  function handleOrdersError(err) {
+    console.warn("[owner] orders error", err);
+    state.online = false;
+    state.ordersError = err && err.message ? err.message : "주문 목록을 불러오지 못했어요.";
+    renderHeader();
+    renderOrders();
+    showToast(state.ordersError);
+  }
+
+  /* ---------- 인증 ---------- */
+  function showLoginError(msg) {
+    const box = el("loginError");
+    box.textContent = msg;
+    box.classList.remove("hidden");
+  }
+  function hideLoginError() {
+    const box = el("loginError");
+    box.textContent = "";
+    box.classList.add("hidden");
+  }
+
+  function stopSubscriptions() {
+    if (unsubShop) { try { unsubShop(); } catch (e) {} unsubShop = null; }
+    if (unsubOrders) { try { unsubOrders(); } catch (e) {} unsubOrders = null; }
+  }
+
+  function startSubscriptions() {
+    stopSubscriptions();
+    state.ready = false;
+    state.orders = [];
+    state.ordersError = "";
+    state.online = true;
+    sigSettings = null;
+    state.dirtySettings = false;
+    state.ensured = false;
+    renderHeader();
+    renderKpis();
+    renderShopCard();
+    renderFilters();
+    renderOrders();
+    renderSoldGrid();
+    renderSettings(true);
+    unsubShop = store.subscribeShop(applyShop, handleShopError);
+    unsubOrders = store.subscribeOrders(applyOrders, handleOrdersError);
+  }
+
+  function onAuth(user) {
+    if (user) {
+      state.user = user;
+      hideLoginError();
+      el("ownerView").classList.remove("hidden");
+      el("loginView").classList.add("hidden");
+      el("headSub").textContent = "실시간 주문 · 품절 관리 · " + (user.email || "관리자");
+      startSubscriptions();
+    } else {
+      state.user = null;
+      stopSubscriptions();
+      state.ready = false;
+      state.orders = [];
+      state.ordersError = "";
+      el("loginPassword").value = "";
+      el("ownerView").classList.add("hidden");
+      el("loginView").classList.remove("hidden");
+    }
+  }
+
+  /* ---------- 동작 ---------- */
+  async function toggleShop() {
+    if (state.busy.shop || !state.ready || !state.online) return;
+    const target = !state.shopOpen;
+    state.busy.shop = true;
+    renderShopCard();
+    try {
+      await store.setShopOpen(target);
+      showToast(target ? "영업을 시작했어요. 손님 화면에 바로 반영됩니다." : "영업을 종료했어요. 손님 화면에 바로 반영됩니다.");
+    } catch (err) {
+      showToast(err && err.message ? err.message : "영업 상태를 바꾸지 못했어요.");
+    } finally {
+      state.busy.shop = false;
+      renderShopCard();
+    }
+  }
+
+  async function toggleSoldOut(itemId, target) {
+    const key = "sold_" + itemId;
+    if (state.busy[key] || !state.ready || !state.online) return;
+    state.busy[key] = true;
+    renderSoldGrid();
+    try {
+      await store.setSoldOut(itemId, target);
+      showToast(target ? "품절 처리했어요. 손님 화면에 바로 반영됩니다." : "판매를 재개했어요. 손님 화면에 바로 반영됩니다.");
+    } catch (err) {
+      showToast(err && err.message ? err.message : "품절 상태를 바꾸지 못했어요.");
+    } finally {
+      delete state.busy[key];
+      renderSoldGrid();
+    }
+  }
+
+  async function changeOrderStatus(order, status) {
+    const key = "status_" + order.id;
+    if (state.busy[key] || state.busy["del_" + order.id] || !state.online) return;
+    state.busy[key] = true;
+    renderOrders();
+    try {
+      await store.updateOrderStatus(order.id, status);
+      showToast(STATUS_TOAST[status] || "주문 상태를 바꿨어요.");
+    } catch (err) {
+      showToast(err && err.message ? err.message : "주문 상태를 바꾸지 못했어요.");
+    } finally {
+      delete state.busy[key];
+      renderOrders();
+    }
+  }
+
+  async function deleteOrder(order) {
+    const key = "del_" + order.id;
+    if (state.busy[key] || state.busy["status_" + order.id] || !state.online) return;
+    const label = order.display_no || ("#" + order.order_no);
+    if (!window.confirm(label + " 주문을 삭제할까요?\n삭제한 주문은 되돌릴 수 없어요.")) return;
+    state.busy[key] = true;
+    renderOrders();
+    try {
+      await store.deleteOrder(order.id);
+      showToast("주문을 삭제했어요.");
+    } catch (err) {
+      showToast(err && err.message ? err.message : "주문을 삭제하지 못했어요.");
+    } finally {
+      delete state.busy[key];
+      renderOrders();
+    }
+  }
+
+  async function saveSettings() {
+    if (state.busy.settings || !state.ready || !state.online) return;
+    const payload = {};
+    for (const pair of SETTING_FIELDS) {
+      payload[pair[0]] = el(pair[1]).value.trim();
+    }
+    if (payload.kakao_link && !/^https?:\/\/[^\s]+$/i.test(payload.kakao_link)) {
+      showToast("카카오페이 링크는 http:// 또는 https:// 주소로 입력해 주세요.");
+      el("setKakaoLink").focus();
+      return;
+    }
+    state.busy.settings = true;
+    renderSettings(false);
+    try {
+      const saved = await store.saveSettings(payload);
+      if (saved) {
+        state.settings = Object.assign({ bank_name: "", account_number: "", account_holder: "", kakao_link: "", notice: "" }, saved);
+        sigSettings = JSON.stringify(state.settings);
+      }
+      state.dirtySettings = false;
+      fillSettingsInputs();
+      showToast("가게 정보를 저장했어요. 손님 화면에 바로 반영됩니다.");
+    } catch (err) {
+      showToast(err && err.message ? err.message : "가게 정보를 저장하지 못했어요.");
+    } finally {
+      state.busy.settings = false;
+      renderSettings(false);
+    }
+  }
+
+  /* ---------- 이벤트 ---------- */
+  el("loginForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    hideLoginError();
+    const email = el("loginEmail").value.trim();
+    const pass = el("loginPassword").value;
+    if (!email) { showLoginError("이메일을 입력해 주세요."); el("loginEmail").focus(); return; }
+    if (!pass) { showLoginError("비밀번호를 입력해 주세요."); el("loginPassword").focus(); return; }
+    const btn = el("btnLogin");
+    btn.disabled = true;
+    btn.textContent = "로그인 중…";
+    try {
+      await store.signIn(email, pass);
+      /* 로그인 성공 시 onAuthChange 가 사장님 화면으로 전환합니다. */
+    } catch (err) {
+      showLoginError(err && err.message ? err.message : "로그인하지 못했어요. 잠시 후 다시 시도해 주세요.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "로그인";
+    }
+  });
+
+  el("btnDemoLogin").onclick = async function () {
+    hideLoginError();
+    try {
+      await store.signIn("demo@okidoki.local", "demo1234");
+    } catch (err) {
+      showLoginError(err && err.message ? err.message : "데모 로그인에 실패했어요.");
+    }
+  };
+
+  el("btnLogout").onclick = async function () {
+    try {
+      await store.signOutUser();
+    } catch (err) {
+      showToast(err && err.message ? err.message : "로그아웃하지 못했어요.");
+    }
+  };
+
+  el("btnShopToggle").onclick = toggleShop;
+  el("btnSaveSettings").onclick = saveSettings;
+
+  document.querySelectorAll("#filterRow .filter-btn").forEach(function (btn) {
+    btn.onclick = function () {
+      state.filter = btn.dataset.filter;
+      renderFilters();
+      renderOrders();
+    };
+  });
+
+  SETTING_FIELDS.forEach(function (pair) {
+    el(pair[1]).addEventListener("input", function () {
+      state.dirtySettings = true;
+    });
+  });
+
+  /* ---------- 시작 ---------- */
+  async function start() {
+    await store.initStore();
+    if (store.isDemo()) {
+      const bar = el("demoBar");
+      bar.textContent = store.getModeMessage();
+      bar.classList.remove("hidden");
+
+      const note = el("demoLoginNote");
+      note.innerHTML =
+        "<strong>데모 모드 안내</strong><br>" +
+        "아직 Firebase 설정 전이라 이 브라우저에만 데이터가 저장돼요.<br>" +
+        "아무 이메일과 4자 이상 비밀번호를 입력하거나, 아래 <strong>데모 모드로 미리보기</strong> 버튼을 누르면 사장님 화면을 확인할 수 있어요.";
+      note.classList.remove("hidden");
+      el("btnDemoLogin").classList.remove("hidden");
+      el("loginHelp").textContent = "실제 배포 후에는 Firebase 콘솔 → Authentication → Users 에 추가한 관리자 계정으로만 로그인돼요.";
+    }
+
+    renderSoldGrid();
+    renderSettings(true);
+    store.onAuthChange(onAuth);
+
+    window.addEventListener("offline", function () { state.online = false; renderHeader(); });
+    window.addEventListener("online", function () { state.online = true; renderHeader(); });
+  }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+    });
+  }
+  start();
+})();
+</script>
+</body>
+</html>

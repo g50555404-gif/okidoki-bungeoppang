@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>오키도키 붕어빵 앱</title>
+<meta name="description" content="오키도키 붕어빵 사전예약 · 테이블오더 · 사장님 관리 앱 설치 안내">
+<meta name="theme-color" content="#4A2816">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/customer-192.png">
+<link rel="apple-touch-icon" href="./icons/customer-192.png">
+<meta name="apple-mobile-web-app-title" content="오키도키">
+<!-- 카카오톡 공유 미리보기(OG) — 기본 예정 저장소 주소 기준입니다. 실제 배포 주소·대표 이미지(1200×600 권장)로 바꿔 주세요. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오키도키 붕어빵">
+<meta property="og:title" content="오키도키 붕어빵 — 사전예약 · 테이블오더 · 사장님 관리">
+<meta property="og:description" content="미리 예약하고 기다림 없이 따뜻하게 픽업하세요. 가게 앞 테이블오더와 사장님 관리 앱까지 한 번에!">
+<meta property="og:image" content="https://g50555404-gif.github.io/okidoki-bungeoppang/icons/customer-512.png">
+<meta property="og:url" content="https://g50555404-gif.github.io/okidoki-bungeoppang/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+
+<style>
+  :root {
+    --bg: #FAF5EE; --surface: #FFFFFF; --soft: #F3E9DB;
+    --ink: #2C1A10; --muted: #6E5240; --accent: #C84B31;
+    --gold: #C97A1D; --line: #E5D7C5; --ok: #2D7A4D; --ok-soft: #E6F4EC;
+    --shadow: 0 3px 14px rgba(60, 32, 16, 0.08);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif;
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #3A2113 0%, #7A3F1F 100%);
+    color: #FFF9F0; padding: 28px 18px 26px;
+  }
+  .head-in { max-width: 860px; margin: 0 auto; }
+  .head-top { display: flex; align-items: center; gap: 14px; }
+  .head-top img { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.25); }
+  h1 { font-family: Jua, Pretendard, sans-serif; font-size: 28px; font-weight: 400; margin: 0; }
+  .sub { color: #F5DEC3; font-size: 14px; margin-top: 4px; }
+  .live-row {
+    margin-top: 16px; display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,0,0,0.22); padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #B9F6CA; }
+  .dot.closed { background: #E0D6CE; }
+
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 40px; }
+  .cards { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 720px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+  .card {
+    background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px;
+    padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
+  }
+  .card img { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 3px 10px rgba(60,32,16,0.16); }
+  .card .tag {
+    display: inline-block; align-self: flex-start; font-size: 12px; font-weight: 800;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .card.customer .tag { background: #FBE9E4; color: #A13822; }
+  .card.tableorder .tag { background: #FDF2DF; color: #8F4F07; }
+  .card.owner .tag { background: #EFE6DE; color: #3A2113; }
+  .card h2 { font-family: Jua, Pretendard, sans-serif; font-size: 21px; font-weight: 400; margin: 0; }
+  .card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .card ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink); }
+  .card ul li { margin: 3px 0; }
+  .open-btn {
+    margin-top: auto; display: flex; align-items: center; justify-content: center;
+    min-height: 48px; border-radius: 13px; color: #FFFFFF; font-weight: 800; font-size: 15px;
+    text-decoration: none;
+  }
+  .card.customer .open-btn { background: #C84B31; }
+  .card.tableorder .open-btn { background: #C97A1D; }
+  .card.owner .open-btn { background: #3A2113; }
+
+  h2.sec { font-family: Jua, Pretendard, sans-serif; font-size: 22px; font-weight: 400; margin: 30px 0 12px; }
+  .guide-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 720px) { .guide-grid { grid-template-columns: 1fr 1fr; } }
+  .guide {
+    background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px;
+    padding: 16px 18px; box-shadow: var(--shadow);
+  }
+  .guide h3 { margin: 0 0 8px; font-size: 16px; }
+  .guide ol { margin: 0; padding-left: 20px; font-size: 14px; }
+  .guide li { margin: 5px 0; }
+  .guide .note { margin-top: 10px; font-size: 12.5px; color: var(--muted); background: var(--soft); border-radius: 10px; padding: 8px 10px; }
+  .info-box {
+    margin-top: 14px; background: #FDF2DF; border: 1px solid #EED4AD; border-radius: 14px;
+    padding: 12px 14px; font-size: 13.5px; color: #5C350C;
+  }
+  .pay-note { margin-top: 14px; text-align: center; font-size: 13px; color: var(--muted); }
+  footer { text-align: center; font-size: 12px; color: var(--muted); padding: 0 16px 30px; }
+  .demo-bar {
+    background: #4A2B12; color: #FFE9C7; text-align: center;
+    padding: 7px 12px; font-size: 12.5px; font-weight: 700; line-height: 1.45;
+    word-break: keep-all;
+  }
+</style>
+</head>
+<body>
+<div class="demo-bar hidden" id="demoBar"></div>
+<header>
+  <div class="head-in">
+    <div class="head-top">
+      <img src="./icons/customer-192.png" alt="오키도키 붕어빵 아이콘">
+      <div>
+        <h1>오키도키 붕어빵 앱</h1>
+        <div class="sub">손님 사전예약 · 가게 앞 테이블오더 · 사장님 관리 — 3가지 앱이 실시간으로 연결돼요</div>
+      </div>
+    </div>
+    <div class="live-row"><span class="dot" id="liveDot"></span><span id="liveText">가게 상태 확인 중…</span></div>
+  </div>
+</header>
+
+<main>
+  <div class="cards">
+    <section class="card customer">
+      <img src="./icons/customer-512.png" alt="사전예약 앱 아이콘">
+      <span class="tag">손님용 · 사전예약</span>
+      <h2>오키도키 사전예약</h2>
+      <p>미리 예약하고 기다림 없이 따뜻하게 픽업하세요.</p>
+      <ul>
+        <li>팥·슈크림 섞어 담기 (3개당 2,000원)</li>
+        <li>피자 붕어빵 3개 자동 할인</li>
+        <li>픽업 시간 선택 · 요청사항 · 계좌이체 안내</li>
+        <li>주문번호로 예약 확인</li>
+      </ul>
+      <a class="open-btn" href="./customer/">손님 예약 화면 열기</a>
+    </section>
+
+    <section class="card tableorder">
+      <img src="./icons/tableorder-512.png" alt="테이블오더 앱 아이콘">
+      <span class="tag">가게 앞 거치 · 태블릿/폰</span>
+      <h2>오키도키 테이블오더</h2>
+      <p>가게 앞에서 손님이 직접 터치해 주문해요.</p>
+      <ul>
+        <li>큰 메뉴 버튼 · 넓은 화면 오른쪽 고정 장바구니</li>
+        <li>주문 완료 후 대기번호 표시 · 10초 자동 초기화</li>
+        <li>품절·영업 상태 실시간 반영</li>
+        <li>관리 버튼 없음 (손님 전용)</li>
+      </ul>
+      <a class="open-btn" href="./tableorder/">테이블오더 화면 열기</a>
+    </section>
+
+    <section class="card owner">
+      <img src="./icons/owner-512.png" alt="사장님 관리 앱 아이콘">
+      <span class="tag">사장님 전용</span>
+      <h2>오키도키 사장님 관리</h2>
+      <p>주문 확인부터 품절·영업 설정까지 한 화면에서.</p>
+      <ul>
+        <li>전체 주문 · 준비 중 · 누적 매출 KPI</li>
+        <li>영업 ON/OFF · 메뉴 8종 품절 스위치</li>
+        <li>사전예약 / 테이블오더 주문 구분 · 완료·삭제</li>
+        <li>계좌·카카오페이 링크·가게 공지 설정 (3초 자동 새로고침)</li>
+      </ul>
+      <a class="open-btn" href="./owner/">사장님 관리 화면 열기</a>
+    </section>
+  </div>
+
+  <h2 class="sec">📲 홈 화면에 추가해서 앱처럼 쓰는 방법</h2>
+  <div class="guide-grid">
+    <div class="guide">
+      <h3>안드로이드 (크롬 Chrome)</h3>
+      <ol>
+        <li>크롬에서 이 주소를 엽니다. (HTTPS 주소 or 내 폰의 localhost)</li>
+        <li>원하는 앱 화면(예약 / 테이블오더 / 사장님)을 연 뒤 오른쪽 위 <strong>⋮</strong> 메뉴를 누릅니다.</li>
+        <li><strong>앱 설치</strong> 또는 <strong>홈 화면에 추가</strong> → <strong>설치</strong>를 누릅니다.</li>
+        <li>홈 화면에 붕어빵 아이콘이 생겨요. 아이콘 색으로 앱을 구분할 수 있어요.<br>(빨강=예약, 주황=테이블오더, 갈색=사장님)</li>
+      </ol>
+    </div>
+    <div class="guide">
+      <h3>아이폰 (사파리 Safari)</h3>
+      <ol>
+        <li>사파리에서 이 주소를 엽니다. (반드시 HTTPS 주소)</li>
+        <li>원하는 앱 화면을 연 뒤 아래쪽 <strong>공유</strong> 버튼(□↑)을 누릅니다.</li>
+        <li>목록에서 <strong>홈 화면에 추가</strong>를 누릅니다.</li>
+        <li>오른쪽 위 <strong>추가</strong>를 누르면 홈 화면에 앱 아이콘이 생겨요.</li>
+      </ol>
+      <div class="note">아이폰은 Safari에서만 홈 화면 추가가 돼요. 카카오톡 안 브라우저에서는 안 돼요!</div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>ℹ️ 꼭 알아두세요</strong><br>
+    · 폰 홈 화면에 앱으로 설치하려면 <strong>HTTPS 주소</strong>로 배포해야 해요. (이 컴퓨터에서만 쓸 때는 localhost는 일부 기능 제한)<br>
+    · 결제는 <strong>현금(현장 결제) · 계좌이체</strong>만 가능하고 <strong>카드 결제는 불가</strong>해요.<br>
+    · 계좌번호·카카오페이 송금 링크는 사장님 관리 앱의 <strong>가게 정보 설정</strong>에서 입력하면 계좌이체 손님에게만 보여요.
+  </div>
+
+  <p class="pay-note">♥ 따뜻하고 맛있는 간식 드시고 가세요! ♥</p>
+</main>
+
+<footer>오키도키 붕어빵 · 사전예약 / 테이블오더 / 사장님 관리</footer>
+
+<script type="module">
+import * as store from "./js/store.js";
+
+(async function () {
+  "use strict";
+  const dot = document.getElementById("liveDot");
+  const text = document.getElementById("liveText");
+
+  function applyShop(shop) {
+    dot.classList.toggle("closed", !shop.shop_open);
+    text.textContent = shop.shop_open
+      ? "지금 영업 중 · 주문·예약 받는 중이에요"
+      : "지금은 영업 종료 · 주문·예약이 마감됐어요";
+  }
+  function handleError(err) {
+    console.warn("[launcher] shop error", err);
+    dot.classList.add("closed");
+    text.textContent = "가게 상태를 불러오지 못했어요";
+  }
+
+  await store.initStore();
+  if (store.isDemo()) {
+    const bar = document.getElementById("demoBar");
+    bar.textContent = store.getModeMessage();
+    bar.classList.remove("hidden");
+  }
+  store.subscribeShop(applyShop, handleError);
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
