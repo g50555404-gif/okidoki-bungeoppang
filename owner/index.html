@@ -92,6 +92,14 @@
     padding: 14px 14px calc(36px + env(safe-area-inset-bottom));
     display: flex; flex-direction: column; gap: 14px;
   }
+  .today-strip {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: var(--header); color: #FFF9F0;
+    border-radius: 12px; padding: 9px 12px; box-shadow: var(--shadow);
+  }
+  .today-strip .today-dot { width: 8px; height: 8px; border-radius: 50%; background: #B8F5CE; flex-shrink: 0; }
+  .today-strip strong { font-size: 14px; font-weight: 800; letter-spacing: 0.2px; }
+  .today-strip .today-desc { font-size: 11.5px; color: #F3DCC0; font-weight: 600; }
   .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .kpi {
     background: var(--surface); border: 1.5px solid var(--line);
@@ -416,6 +424,12 @@
   </header>
 
   <main class="owner-wrap">
+    <div class="today-strip" id="todayStrip">
+      <span class="today-dot"></span>
+      <strong id="todayDateLabel">오늘 · –</strong>
+      <span class="today-desc">오늘 주문만 표시 · 어제·이전 주문은 숨김 · 매일 자정에 #01부터 새로 시작</span>
+    </div>
+
     <section class="notify-bar" id="notifyBar" aria-label="새 주문 알림 설정">
       <div class="notify-top">
         <div class="notify-title">🔔 새 주문 알림</div>
@@ -430,9 +444,9 @@
     </section>
 
     <div class="kpi-grid">
-      <div class="kpi"><span>전체 주문</span><strong id="kpiAll">–</strong></div>
+      <div class="kpi"><span>오늘 주문</span><strong id="kpiAll">–</strong></div>
       <div class="kpi"><span>준비 중</span><strong class="red" id="kpiWait">–</strong></div>
-      <div class="kpi"><span>누적 매출</span><strong id="kpiSales">–</strong></div>
+      <div class="kpi"><span>오늘 매출</span><strong id="kpiSales">–</strong></div>
     </div>
     <div class="kpi-sub" id="kpiSub">사전예약 0건 · 테이블오더 0건 · 완료 0건</div>
 
@@ -447,7 +461,7 @@
     </section>
 
     <section class="owner-card" id="ordersCard">
-      <h3>들어온 주문 <span class="hint" id="orderCountHint">0건</span></h3>
+      <h3>오늘 들어온 주문 <span class="hint" id="orderCountHint">0건</span></h3>
       <div class="filter-row" id="filterRow">
         <button type="button" class="filter-btn active" data-filter="all">전체 0</button>
         <button type="button" class="filter-btn" data-filter="customer">사전예약 0</button>
@@ -519,7 +533,7 @@
 
 <script type="module">
 import * as store from "../js/store.js";
-import { DEFAULT_SETTINGS } from "../js/pricing.js";
+import { DEFAULT_SETTINGS, kstDayString, kstDayLabel, isOrderOnDay } from "../js/pricing.js";
 
 (function () {
   "use strict";
@@ -535,7 +549,6 @@ import { DEFAULT_SETTINGS } from "../js/pricing.js";
     { id: "redbean", name: "팥 붕어빵" },
     { id: "cream", name: "슈크림 붕어빵" },
     { id: "pizza", name: "피자 붕어빵" },
-    { id: "choco", name: "초코 붕어빵" },
     { id: "nutella", name: "누텔라 초코 붕어빵" },
     { id: "kimchi", name: "김치 붕어빵" },
     { id: "apple_hotteok", name: "애플시나몬호떡" },
@@ -557,6 +570,7 @@ import { DEFAULT_SETTINGS } from "../js/pricing.js";
     settings: Object.assign({}, DEFAULT_SETTINGS, { sold_out: [] }),
     orders: [],
     ordersError: "",
+    todayKey: kstDayString(),
     filter: "all",
     dirtySettings: false,
     busy: {},
@@ -585,8 +599,21 @@ import { DEFAULT_SETTINGS } from "../js/pricing.js";
   }
   function sourceLabel(src) { return src === "customer" ? "사전예약" : "테이블오더"; }
 
+  /* ---------- 오늘(KST) 주문만 보기 ----------
+     주문 문서의 day가 오늘인 것만 사용합니다. day가 비어 있는 예전 문서는
+     created_at의 KST 날짜로 판별합니다. (isOrderOnDay: js/pricing.js) */
+  function todayOrders() {
+    const list = Array.isArray(state.orders) ? state.orders : [];
+    return list.filter(function (o) { return isOrderOnDay(o, state.todayKey); });
+  }
+
+  function renderTodayLabel() {
+    const label = el("todayDateLabel");
+    if (label) label.textContent = "오늘 · " + kstDayLabel();
+  }
+
   function computeKpis() {
-    const orders = Array.isArray(state.orders) ? state.orders : [];
+    const orders = todayOrders();
     const active = orders.filter(function (o) { return o.status !== "canceled"; });
     return {
       total_orders: active.length,
@@ -651,7 +678,7 @@ import { DEFAULT_SETTINGS } from "../js/pricing.js";
 
   /* ---------- 주문 목록 ---------- */
   function renderFilters() {
-    const orders = Array.isArray(state.orders) ? state.orders : [];
+    const orders = todayOrders();
     const k = computeKpis();
     const counts = {
       all: orders.length,
@@ -685,16 +712,16 @@ import { DEFAULT_SETTINGS } from "../js/pricing.js";
       listEl.innerHTML = '<div class="empty-ord">주문을 불러오는 중입니다.</div>';
       return;
     }
-    const orders = (state.orders || []).filter(function (o) {
+    const orders = todayOrders().filter(function (o) {
       return state.filter === "all" || o.source === state.filter;
     });
     if (orders.length === 0) {
-      let msg = "아직 들어온 주문이 없어요.";
-      if (state.filter === "customer") msg = "사전예약 주문이 아직 없어요.";
-      if (state.filter === "tableorder") msg = "테이블오더 주문이 아직 없어요.";
+      let msg = "오늘은 아직 들어온 주문이 없어요.";
+      if (state.filter === "customer") msg = "오늘은 사전예약 주문이 아직 없어요.";
+      if (state.filter === "tableorder") msg = "오늘은 테이블오더 주문이 아직 없어요.";
       const tail = state.ordersError
         ? "연결이 복구되면 다시 표시됩니다."
-        : "손님 화면에서 주문을 넣으면 실시간으로 여기에 표시됩니다.";
+        : "오늘 주문이 들어오면 실시간으로 여기에 표시됩니다. 어제·이전 주문은 목록에 나오지 않아요.";
       listEl.innerHTML = '<div class="empty-ord">' + esc(msg) + "<br>" + esc(tail) + "</div>";
       return;
     }
@@ -1073,6 +1100,32 @@ import { DEFAULT_SETTINGS } from "../js/pricing.js";
     hideOrderBanner();
   }
 
+  /* ----- 자정(KST) 날짜 전환 -----
+     사장님 화면을 켜 둔 채 자정을 넘겨도 오늘 날짜로 바뀌어,
+     어제 주문이 사라지고 오늘 주문(#01…)만 새 주문으로 울립니다. */
+  function rolloverDayIfNeeded(markExistingSeen) {
+    const today = kstDayString();
+    if (today === state.todayKey) return false;
+    state.todayKey = today;
+    clearNewHighlights();
+    hideOrderBanner();
+    if (markExistingSeen) {
+      for (const o of (state.orders || [])) {
+        if (o && o.id && isOrderOnDay(o, today)) seenOrderIds.add(o.id);
+      }
+    }
+    renderTodayLabel();
+    return true;
+  }
+
+  function checkDayChange() {
+    if (!rolloverDayIfNeeded(true)) return;
+    renderKpis();
+    renderFilters();
+    renderOrders();
+    if (state.ready) showToast("날짜가 바뀌었어요. 오늘(" + state.todayKey + ") 주문만 표시합니다.");
+  }
+
   /* ----- 새 주문 판별: 첫 스냅샷(기존 주문)은 기준선으로만 기록하고 알림 없음 ----- */
   function collectFreshOrders(list) {
     if (!ordersInitialized) {
@@ -1209,7 +1262,9 @@ import { DEFAULT_SETTINGS } from "../js/pricing.js";
 
   function applyOrders(list) {
     const nextOrders = Array.isArray(list) ? list : [];
-    const freshOrders = collectFreshOrders(nextOrders);
+    rolloverDayIfNeeded(false);
+    const todayList = nextOrders.filter(function (o) { return isOrderOnDay(o, state.todayKey); });
+    const freshOrders = collectFreshOrders(todayList);
     /* 카드가 그려지기 전에 NEW 강조 대상을 먼저 표시해 둡니다. */
     for (const o of freshOrders) markNewOrder(o.id);
     state.orders = nextOrders;
@@ -1486,7 +1541,15 @@ import { DEFAULT_SETTINGS } from "../js/pricing.js";
 
     renderSoldGrid();
     renderSettings(true);
+    renderTodayLabel();
     store.onAuthChange(onAuth);
+
+    /* 자정(KST) 전환 감지 — 30초마다 확인 + 화면을 다시 열 때 즉시 확인 */
+    setInterval(checkDayChange, 30000);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) checkDayChange();
+    });
+    window.addEventListener("focus", checkDayChange);
 
     window.addEventListener("offline", function () { state.online = false; renderHeader(); });
     window.addEventListener("online", function () { state.online = true; renderHeader(); });

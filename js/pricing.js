@@ -1,10 +1,9 @@
 /* ============================================================
    오키도키 붕어빵 — 메뉴 · 가격 계산 규칙 (손님 / 테이블오더 / 사장님 공용)
 
-   확정 메뉴 8종
+   확정 메뉴 7종
    - 팥·슈크림 붕어빵(섞어 담기): 합쳐서 3개당 2,000원 (3의 배수만 주문 가능)
    - 피자 붕어빵: 1개 2,000원 / 3개 5,000원 자동 할인
-   - 초코 붕어빵: 1개 1,000원
    - 누텔라 초코 붕어빵: 1개 2,000원
    - 김치 붕어빵: 2개 1세트 3,000원 (수량 단위 = 세트)
    - 애플시나몬호떡: 1개 3,000원
@@ -16,7 +15,6 @@ export const MENU_ITEMS = [
   { id: "redbean", name: "팥 붕어빵", group: "mix", groupLabel: "팥·슈크림 섞어 담기", price: 2000, unitLabel: "3개 2,000원", pieces: 1 },
   { id: "cream", name: "슈크림 붕어빵", group: "mix", groupLabel: "팥·슈크림 섞어 담기", price: 2000, unitLabel: "3개 2,000원", pieces: 1 },
   { id: "pizza", name: "피자 붕어빵", group: "bung", groupLabel: "특별한 붕어빵", price: 2000, unitLabel: "1개", bundleQty: 3, bundlePrice: 5000, pieces: 1 },
-  { id: "choco", name: "초코 붕어빵", group: "bung", groupLabel: "특별한 붕어빵", price: 1000, unitLabel: "1개", pieces: 1 },
   { id: "nutella", name: "누텔라 초코 붕어빵", group: "bung", groupLabel: "특별한 붕어빵", price: 2000, unitLabel: "1개", pieces: 1 },
   { id: "kimchi", name: "김치 붕어빵", group: "bung", groupLabel: "특별한 붕어빵", price: 3000, unitLabel: "2개 1세트", pieces: 2 },
   { id: "apple_hotteok", name: "애플시나몬호떡", group: "snack", groupLabel: "호떡", price: 3000, unitLabel: "1개", pieces: 1 },
@@ -84,6 +82,34 @@ export function kstTimeLabel(date) {
   const base = date instanceof Date ? date : new Date();
   const d = new Date(base.getTime() + KST_OFFSET_MS);
   return String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
+}
+
+const WEEKDAYS_KO = ["일", "월", "화", "수", "목", "금", "토"];
+
+/* '2027-01-02 (토)' 처럼 요일을 붙인 한국 날짜 라벨 (사장님 화면 상단 표시용) */
+export function kstDayLabel(date) {
+  const day = kstDayString(date);
+  const parts = day.split("-");
+  const weekday = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))).getUTCDay();
+  return day + " (" + WEEKDAYS_KO[weekday] + ")";
+}
+
+/* ---------- 주문 날짜(KST) 판별 ----------
+   주문 문서의 day(YYYY-MM-DD)를 우선 사용하고, day가 비어 있는 예전 문서는
+   created_at(ISO 문자열/Date)을 KST 날짜로 바꿔서 판별합니다. */
+export function orderDayKey(order) {
+  if (!order || typeof order !== "object") return "";
+  const day = typeof order.day === "string" ? order.day.trim() : "";
+  if (/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(day)) return day;
+  if (order.created_at) {
+    const dt = new Date(order.created_at);
+    if (!isNaN(dt.getTime())) return kstDayString(dt);
+  }
+  return "";
+}
+
+export function isOrderOnDay(order, day) {
+  return typeof day === "string" && day !== "" && orderDayKey(order) === day;
 }
 
 /* ---------- 팥·슈크림 섞어 담기 계산 ---------- */

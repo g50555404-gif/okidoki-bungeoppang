@@ -25,7 +25,7 @@ service cloud.firestore {
     }
 
     function menuIds() {
-      return ['redbean', 'cream', 'pizza', 'choco', 'nutella', 'kimchi', 'apple_hotteok', 'honey_hotteok'];
+      return ['redbean', 'cream', 'pizza', 'nutella', 'kimchi', 'apple_hotteok', 'honey_hotteok'];
     }
 
     function isShortString(v, maxLen) {
@@ -96,7 +96,7 @@ service cloud.firestore {
         && (d.source == 'customer' || (
               d.customer_name == '' && d.customer_phone == '' && d.pickup_time == '' && d.memo == ''
             ))
-        // 주문 항목: 메뉴 id만 허용, 1개 이상 8종 이하
+        // 주문 항목: 메뉴 id만 허용, 1개 이상 7종 이하
         && d.items is map && d.items.size() > 0 && d.items.size() <= 8
         && d.items.keys().hasOnly(menuIds())
         && d.lines is list && d.lines.size() > 0 && d.lines.size() <= 8

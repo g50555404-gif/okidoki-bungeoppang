@@ -376,6 +376,11 @@ export function subscribeShop(cb, onError) {
 
 /* ============================================================
    orders 구독 — 사장님 로그인 후에만 사용 (Firestore 규칙: 관리자만 읽기)
+   · 최신 ORDERS_LIMIT건을 created_at 내림차순으로 받아옵니다.
+     (단일 필드 정렬만 사용하므로 복합 인덱스가 필요 없습니다.)
+   · '오늘(KST) 주문만' 표시·집계는 사장님 화면(/owner/)에서
+     js/pricing.js 의 isOrderOnDay(order, kstDayString()) 로 걸러서 처리합니다.
+     날짜가 바뀌면 다시 구독하지 않아도 화면에서 오늘 주문만 남습니다.
    ============================================================ */
 export function subscribeOrders(cb, onError) {
   if (firebaseReady()) {
