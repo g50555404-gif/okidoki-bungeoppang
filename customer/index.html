@@ -258,6 +258,13 @@
   }
   .field textarea { min-height: 70px; resize: vertical; }
   .field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
+  .field-help { font-size: 12px; color: var(--ink-muted); margin-top: 6px; line-height: 1.45; word-break: keep-all; }
+  .pay-hint {
+    margin-top: 8px; padding: 9px 11px; border-radius: 10px;
+    background: var(--gold-soft); border: 1px solid #EED4AD;
+    font-size: 12.5px; font-weight: 600; color: #6B420E; line-height: 1.5;
+    word-break: keep-all;
+  }
 
   .chip-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   @media (min-width: 480px) { .chip-row.four { grid-template-columns: repeat(4, 1fr); } }
@@ -289,20 +296,59 @@
     padding: 11px 12px; font-size: 13px; color: #5C3608; margin: 10px 0 14px;
     text-align: left; line-height: 1.6;
   }
-  .bank-box .title { display: block; font-size: 14px; margin-bottom: 4px; }
-  .bank-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .bank-box .title { display: block; font-size: 15px; margin-bottom: 6px; }
+  .bank-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0; }
+  .bank-label { font-size: 12px; color: #7A5A2C; flex-shrink: 0; }
+  .bank-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .bank-strong { font-size: 15px; font-weight: 800; color: #4A2A04; }
+  .bank-acct { word-break: break-all; }
   .copy-btn {
     min-height: 34px; padding: 0 10px; border: 1.5px solid #D7A95E;
     border-radius: 8px; background: #FFFFFF; color: #7A4306;
     font-weight: 800; font-size: 12px; cursor: pointer; white-space: nowrap;
   }
   .kakao-btn {
-    display: inline-block; margin-top: 8px; padding: 8px 12px; border-radius: 10px;
-    background: #FEE500; color: #3B2A00; font-weight: 800; font-size: 13px; text-decoration: none;
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; min-height: 50px; margin-top: 10px; padding: 8px 12px; border-radius: 12px;
+    background: #FEE500; color: #3B2A00; font-weight: 900; font-size: 16px; text-decoration: none;
   }
-  .bank-hint { font-size: 12px; color: #7A5A2C; margin-top: 6px; }
+  .kakao-btn:active { transform: scale(0.98); }
+  .bank-hint { font-size: 12.5px; color: #7A5A2C; margin-top: 8px; line-height: 1.5; word-break: keep-all; }
+  .bank-safe {
+    margin-top: 8px; padding-top: 8px; border-top: 1px dashed #DDBB84;
+    font-size: 12px; font-weight: 700; color: #5C3608; line-height: 1.5; word-break: keep-all;
+  }
+  .cash-note {
+    background: var(--ok-soft); border: 1.5px solid #BFE3CD; border-radius: 12px;
+    padding: 12px; font-size: 15px; font-weight: 800; color: var(--ok);
+    margin: 10px 0 14px; text-align: center;
+  }
 
   .confirm-box { text-align: center; padding: 12px 6px 6px; }
+  .done-title {
+    font-size: 16px; font-weight: 800; color: var(--ok); line-height: 1.4;
+    word-break: keep-all;
+  }
+  .done-title.transfer {
+    background: var(--accent-soft); color: var(--accent); border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .done-name { margin-bottom: 8px; font-size: 14px; }
+  .done-rows { font-size: 14px; line-height: 1.75; }
+  .done-rows .row { display: flex; justify-content: space-between; gap: 8px; }
+  .done-rows .row > span { color: var(--ink-muted); flex-shrink: 0; }
+  .done-rows .row > strong { text-align: right; word-break: break-word; }
+  .done-rows .amount { color: var(--accent); font-size: 16px; }
+  .done-lines {
+    list-style: none; margin: 10px 0 0; padding: 10px 0 0;
+    border-top: 1px dashed var(--line);
+  }
+  .done-lines li {
+    display: flex; justify-content: space-between; gap: 8px;
+    padding: 3px 0; font-size: 14px;
+  }
+  .done-lines li span { min-width: 0; }
+  .done-lines li strong { white-space: nowrap; flex-shrink: 0; }
   .order-no {
     display: inline-block; font-family: Jua, Pretendard, sans-serif; font-size: 32px;
     color: var(--accent); background: var(--accent-soft);
@@ -419,8 +465,9 @@
         </div>
 
         <div class="field">
-          <label for="custPhone">연락처 뒷4자리 (또는 휴대폰 번호)</label>
-          <input type="tel" id="custPhone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="예: 1234 (픽업 확인용)">
+          <label for="custPhone">휴대폰 번호 (픽업·노쇼 연락용)</label>
+          <input type="tel" id="custPhone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="예: 010-1234-5678">
+          <div class="field-help">사장님 화면에만 보이며 픽업·노쇼 확인용으로만 사용해요.</div>
         </div>
 
         <div class="field">
@@ -430,7 +477,7 @@
             <button type="button" class="choice-chip" data-pay="계좌이체">계좌이체</button>
           </div>
           <div style="font-size:12px; color:var(--ink-muted); margin-top:6px;">카드 결제는 불가하며 현금·계좌이체만 가능합니다.</div>
-          <div id="checkoutBankBox" class="hidden"></div>
+          <div id="checkoutPayHint" class="pay-hint hidden">주문 접수 후 다음 화면에서 계좌번호와 카카오페이 송금 버튼을 안내해 드려요.</div>
         </div>
 
         <div class="field">
@@ -443,12 +490,12 @@
       </div>
 
       <div id="checkoutDoneView" class="hidden confirm-box">
-        <div style="font-size:15px; font-weight:700; color:var(--ok);">예약이 접수됐어요!</div>
+        <div class="done-title" id="doneTitle">예약이 접수됐어요!</div>
         <div class="order-no" id="doneOrderNo">#01</div>
         <div class="confirm-detail" id="doneDetail"></div>
-        <div id="doneBankBox" class="hidden"></div>
+        <div id="donePayBox"></div>
         <p class="done-guide">이미 접수된 주문 변경·취소는 가게로 말씀해 주세요.</p>
-        <button class="primary-btn" id="btnDoneClose" type="button">다시 주문하기 / 처음으로</button>
+        <button class="secondary-btn" id="btnDoneClose" type="button">다시 주문하기 / 처음으로</button>
       </div>
     </div>
   </div>
@@ -893,31 +940,46 @@ import * as store from "../js/store.js";
     box.appendChild(tr);
   }
 
-  function renderBankInfoInto(el, payment) {
-    const s = state.settings || {};
-    const hasAny = !!(s.bank_name || s.account_number || s.account_holder || s.kakao_link);
-    if (payment !== "계좌이체" || !hasAny) {
-      el.innerHTML = "";
-      el.classList.add("hidden");
+  /* 제출 전 폼에서는 계좌번호·카카오페이 링크를 보여주지 않고, 안내 한 줄만 표시합니다.
+     (송금을 먼저 하고 창을 닫아 주문장이 누락되는 일을 막기 위해 "선 접수 → 후 입금" 순서로 안내) */
+  function updatePayHint() {
+    const hint = document.getElementById("checkoutPayHint");
+    if (hint) hint.classList.toggle("hidden", selectedPay !== "계좌이체");
+  }
+
+  /* 주문이 이미 저장된 뒤 완료 화면에서만 입금 정보를 보여줍니다. */
+  function renderDonePayment(order) {
+    const box = document.getElementById("donePayBox");
+    if (!box) return;
+    if (order.payment !== "계좌이체") {
+      box.innerHTML = '<div class="cash-note">픽업 시 현금으로 결제해 주세요</div>';
       return;
     }
-    let html = '<div class="bank-box"><strong class="title">계좌이체 안내</strong>';
-    if (s.bank_name) html += "<div>입금 은행: <strong>" + esc(s.bank_name) + "</strong></div>";
-    if (s.account_number) {
-      html += '<div class="bank-row"><span>계좌번호: <strong>' + esc(s.account_number) + "</strong></span>" +
-        '<button type="button" class="copy-btn" data-copy-account="' + esc(s.account_number) + '">복사</button></div>';
+    const s = state.settings || {};
+    const hasAny = !!(s.bank_name || s.account_number || s.account_holder || s.kakao_link);
+    if (!hasAny) {
+      box.innerHTML = '<div class="cash-note" style="background:var(--gold-soft); border-color:#EED4AD; color:#6B420E;">계좌이체 입금 안내는 가게로 문의해 주세요.</div>';
+      return;
     }
-    if (s.account_holder) html += "<div>예금주: <strong>" + esc(s.account_holder) + "</strong></div>";
+    let html = '<div class="bank-box"><strong class="title">계좌이체 입금 정보</strong>';
+    if (s.bank_name) {
+      html += '<div class="bank-row"><span class="bank-label">입금 은행</span><strong class="bank-strong">' + esc(s.bank_name) + "</strong></div>";
+    }
+    if (s.account_number) {
+      html += '<div class="bank-row"><span class="bank-label">계좌번호</span>' +
+        '<span class="bank-right"><strong class="bank-strong bank-acct">' + esc(s.account_number) + "</strong>" +
+        '<button type="button" class="copy-btn" data-copy-account="' + esc(s.account_number) + '">복사</button></span></div>';
+    }
+    if (s.account_holder) {
+      html += '<div class="bank-row"><span class="bank-label">예금주</span><strong class="bank-strong">' + esc(s.account_holder) + "</strong></div>";
+    }
     if (s.kakao_link && /^https?:\/\//i.test(s.kakao_link)) {
       html += '<a class="kakao-btn" href="' + esc(s.kakao_link) + '" target="_blank" rel="noopener noreferrer">카카오페이로 송금하기</a>';
     }
-    html += '<div class="bank-hint">입금 후 예약자 성함을 남겨주시면 확인이 빨라요.</div></div>';
-    el.innerHTML = html;
-    el.classList.remove("hidden");
-  }
-
-  function renderCheckoutBankBox() {
-    renderBankInfoInto(document.getElementById("checkoutBankBox"), selectedPay);
+    html += '<div class="bank-hint">입금 시 예약자 성함을 남겨 주세요. 10~15분 내 미입금 시 주문이 취소되거나 확인 전화가 갈 수 있어요.</div>';
+    html += '<div class="bank-safe">주문은 이미 접수됐어요. 이 화면을 나가셔도 주문은 사장님 화면에 그대로 남아 있어요.</div>';
+    html += "</div>";
+    box.innerHTML = html;
   }
 
   function buildItemsPayload() {
@@ -961,7 +1023,7 @@ import * as store from "../js/store.js";
       renderMenu();
       if (backdrop.classList.contains("open") && !checkoutFormView.classList.contains("hidden")) {
         renderCheckoutSummary();
-        renderCheckoutBankBox();
+        updatePayHint();
         updateSubmitButton();
       }
     }
@@ -986,7 +1048,7 @@ import * as store from "../js/store.js";
       btn.textContent = "지금은 예약을 받지 않아요";
     } else {
       btn.disabled = false;
-      btn.textContent = "예약 접수하기";
+      btn.textContent = selectedPay === "계좌이체" ? "주문하기 (입금 전)" : "예약 접수하기";
     }
   }
 
@@ -1004,7 +1066,7 @@ import * as store from "../js/store.js";
   // ---- Checkout sheet ----
   function openCheckout() {
     renderCheckoutSummary();
-    renderCheckoutBankBox();
+    updatePayHint();
     checkoutFormView.classList.remove("hidden");
     checkoutDoneView.classList.add("hidden");
     updateSubmitButton();
@@ -1056,7 +1118,12 @@ import * as store from "../js/store.js";
     closeCheckout();
     scrollToMenuTop();
   };
-  backdrop.onclick = function (e) { if (e.target === backdrop) closeCheckout(); };
+  backdrop.onclick = function (e) {
+    if (e.target !== backdrop) return;
+    /* 접수 완료 화면은 입금 안내를 보고 있는 중이므로 바깥을 잘못 눌러도 닫히지 않게 합니다. */
+    if (!checkoutDoneView.classList.contains("hidden")) return;
+    closeCheckout();
+  };
 
   document.querySelectorAll("#pickupChips .choice-chip").forEach(function (btn) {
     btn.onclick = function () {
@@ -1072,7 +1139,8 @@ import * as store from "../js/store.js";
       document.querySelectorAll("#payChips .choice-chip").forEach(function (x) { x.classList.remove("active"); });
       btn.classList.add("active");
       selectedPay = btn.dataset.pay;
-      renderCheckoutBankBox();
+      updatePayHint();
+      updateSubmitButton();
     };
   });
 
@@ -1105,18 +1173,28 @@ import * as store from "../js/store.js";
   });
 
   function showDone(order) {
-    document.getElementById("doneOrderNo").textContent = order.display_no || ("#" + order.order_no);
-    let html =
-      "<strong>" + esc(order.customer_name) + "</strong>님, 예약이 접수되었어요!<br><br>" +
-      order.lines.map(function (l) { return "• " + esc(l.label) + " — " + esc(l.qty_text); }).join("<br>") +
-      "<br><br><strong>주문번호:</strong> " + esc(order.display_no || order.order_no) +
-      "<br><strong>픽업 예정:</strong> " + esc(order.pickup_time) +
-      "<br><strong>결제 방법:</strong> " + esc(order.payment) +
-      "<br><strong>결제 금액:</strong> " + won(order.total_price) +
-      (order.discount_total > 0 ? " (세트 할인 −" + won(order.discount_total) + ")" : "") +
-      (order.memo ? "<br><strong>요청사항:</strong> " + esc(order.memo) : "");
+    const isTransfer = order.payment === "계좌이체";
+    const no = order.display_no || ("#" + order.order_no);
+    document.getElementById("doneOrderNo").textContent = no;
+    const titleEl = document.getElementById("doneTitle");
+    titleEl.textContent = isTransfer ? "주문이 먼저 접수됐어요! 아래에서 입금해 주세요" : "예약이 접수됐어요!";
+    titleEl.className = "done-title" + (isTransfer ? " transfer" : "");
+
+    let html = "";
+    if (order.customer_name) html += '<div class="done-name"><strong>' + esc(order.customer_name) + "</strong>님 주문 내역</div>";
+    html += '<div class="done-rows">' +
+      '<div class="row"><span>주문번호</span><strong>' + esc(no) + "</strong></div>" +
+      '<div class="row"><span>픽업 시간</span><strong>' + esc(order.pickup_time) + "</strong></div>" +
+      '<div class="row"><span>결제 금액</span><strong class="amount">' + won(order.total_price) + "</strong></div>" +
+      (order.discount_total > 0 ? '<div class="row"><span>세트 할인</span><strong style="color:var(--ok);">−' + won(order.discount_total) + "</strong></div>" : "") +
+      '<div class="row"><span>결제 방법</span><strong>' + esc(order.payment) + "</strong></div>" +
+      "</div>";
+    html += '<ul class="done-lines">' + (order.lines || []).map(function (l) {
+      return "<li><span>" + esc(l.label) + " × " + esc(l.qty_text) + "</span><strong>" + won(l.final) + "</strong></li>";
+    }).join("") + "</ul>";
+    if (order.memo) html += '<div class="done-rows" style="margin-top:8px;"><div class="row"><span>요청사항</span><strong>' + esc(order.memo) + "</strong></div></div>";
     document.getElementById("doneDetail").innerHTML = html;
-    renderBankInfoInto(document.getElementById("doneBankBox"), order.payment);
+    renderDonePayment(order);
     checkoutFormView.classList.add("hidden");
     checkoutDoneView.classList.remove("hidden");
     backdrop.classList.add("open");
@@ -1136,8 +1214,8 @@ import * as store from "../js/store.js";
     const customTime = document.getElementById("customTime").value.trim();
 
     if (!name) { showToast("닉네임 또는 성함을 입력해 주세요"); document.getElementById("custName").focus(); return; }
-    if (!phone) { showToast("연락처 뒷4자리를 입력해 주세요"); document.getElementById("custPhone").focus(); return; }
-    if (!/^[0-9][0-9\-\s+]{1,19}$/.test(phone)) { showToast("연락처는 숫자와 하이픈(-)으로 입력해 주세요"); document.getElementById("custPhone").focus(); return; }
+    if (!phone) { showToast("휴대폰 번호를 입력해 주세요"); document.getElementById("custPhone").focus(); return; }
+    if (!/^[0-9][0-9\-\s+]{1,19}$/.test(phone)) { showToast("휴대폰 번호는 숫자와 하이픈(-)으로 입력해 주세요"); document.getElementById("custPhone").focus(); return; }
 
     const pickup = selectedPickup === "직접 입력" ? (customTime || "시간 추후 안내") : selectedPickup;
     const calc = calcCart();
@@ -1157,7 +1235,7 @@ import * as store from "../js/store.js";
     isSubmitting = true;
     const btn = document.getElementById("btnSubmitOrder");
     btn.disabled = true;
-    btn.textContent = "예약 접수 중…";
+    btn.textContent = "주문 접수 중…";
     try {
       const order = await store.createOrder(payload);
       showDone(order);

@@ -1,6 +1,6 @@
 /* 오키도키 붕어빵 앱 서비스 워커 (scope: ./customer/, GitHub Pages 하위 경로 대응) */
 const CACHE_PREFIX = "okoki-fb-customer-";
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 /* SW 파일 위치 기준 상대 경로 — GitHub Pages 프로젝트 페이지(/<repo>/)에서도 그대로 동작합니다. */
 const SCOPE_ROOT = new URL("./", self.location.href).href;
